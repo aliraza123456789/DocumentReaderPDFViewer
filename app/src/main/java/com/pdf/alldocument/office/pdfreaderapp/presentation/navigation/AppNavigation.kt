@@ -13,9 +13,22 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.pdf.alldocument.office.pdfreaderapp.core.datastore.UserPreferencesManager
+import com.pdf.alldocument.office.pdfreaderapp.presentation.tools.cvmaker.CvMakerEntryScreen
+import com.pdf.alldocument.office.pdfreaderapp.presentation.tools.invoicemaker.*
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.launch
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -60,8 +73,19 @@ import com.pdf.alldocument.office.pdfreaderapp.presentation.tools.officetopdf.Of
 import com.pdf.alldocument.office.pdfreaderapp.presentation.tools.wordtopdf.WordToPdfScreen
 import com.pdf.alldocument.office.pdfreaderapp.presentation.tools.pdftoword.PdfToWordScreen
 import com.pdf.alldocument.office.pdfreaderapp.presentation.aipaywall.AiPaywallScreen
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.RewardedAdHelper
+import com.pdf.alldocument.office.pdfreaderapp.core.billing.BillingManager
+import com.pdf.alldocument.office.pdfreaderapp.core.billing.PurchaseState
 import com.pdf.alldocument.office.pdfreaderapp.presentation.viewer.office.OfficeViewerScreen
 import com.pdf.alldocument.office.pdfreaderapp.presentation.viewer.pdf.PdfViewerScreen
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface AppNavPrefsEntryPoint {
+    fun userPreferencesManager(): UserPreferencesManager
+    fun billingManager(): BillingManager
+    fun rewardedAdHelper(): RewardedAdHelper
+}
 
 @OptIn(ExperimentalSerializationApi::class)
 @Composable
@@ -70,12 +94,32 @@ fun AppNavigation(
     interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper? = null
 ) {
     val context = LocalContext.current
+    val entryPoint = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AppNavPrefsEntryPoint::class.java
+        )
+    }
+    val prefsManager = remember(entryPoint) { entryPoint.userPreferencesManager() }
+    val billingManager = remember(entryPoint) { entryPoint.billingManager() }
+    val rewardedAdHelper = remember(entryPoint) { entryPoint.rewardedAdHelper() }
+    val purchaseState by billingManager.purchaseState.collectAsState()
+    val isPro = purchaseState is PurchaseState.Subscribed
+    LaunchedEffect(isPro) {
+        if (!isPro) {
+            rewardedAdHelper.loadAd(context)
+        }
+    }
+    val invoicesTabSeen by prefsManager.invoicesTabSeenFlow.collectAsState(initial = true)
+    val cvMakerTabSeen by prefsManager.cvMakerTabSeenFlow.collectAsState(initial = true)
+    val navScope = rememberCoroutineScope()
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val selectedBottomDestination = when (currentRoute) {
-        Screen.Favorites.serializer().descriptor.serialName -> AppBottomDestination.FAVOURITES
+        Screen.CvMaker.serializer().descriptor.serialName -> AppBottomDestination.CV_MAKER
         Screen.Home.serializer().descriptor.serialName -> AppBottomDestination.HOME
-        Screen.Recent.serializer().descriptor.serialName -> AppBottomDestination.RECENT
+        Screen.InvoiceHome.serializer().descriptor.serialName -> AppBottomDestination.INVOICES
         Screen.ToolsHome.serializer().descriptor.serialName -> AppBottomDestination.TOOLS
         else -> null
     }
@@ -101,7 +145,15 @@ fun AppNavigation(
                     )
                     AppBottomNavigation(
                         selectedDestination = selectedDestination,
+                        showNewInvoiceBadge = !invoicesTabSeen,
+                        showNewCvMakerBadge = !cvMakerTabSeen,
                         onDestinationSelected = { destination ->
+                            if (destination == AppBottomDestination.INVOICES && !invoicesTabSeen) {
+                                navScope.launch { prefsManager.setInvoicesTabSeen(true) }
+                            }
+                            if (destination == AppBottomDestination.CV_MAKER && !cvMakerTabSeen) {
+                                navScope.launch { prefsManager.setCvMakerTabSeen(true) }
+                            }
                             if (destination != selectedDestination) {
                                 navController.navigate(destination.route) {
                                     popUpTo(Screen.Home) { saveState = true }
@@ -180,9 +232,12 @@ fun AppNavigation(
             composable<Screen.Onboarding> {
                 IntroSlidesScreen(
                     onFinish = {
-                        navController.navigate(Screen.PrivacyPolicy(isFirstLaunch = true)) {
+                        navController.navigate(Screen.Premium(isFromOnboarding = true)) {
                             popUpTo(Screen.Onboarding) { inclusive = true }
                         }
+                    },
+                    onOpenPrivacyPolicy = {
+                        navController.navigate(Screen.PrivacyPolicy(isFirstLaunch = false))
                     }
                 )
             }
@@ -213,7 +268,10 @@ fun AppNavigation(
                     onNavigateToSearch = { navController.navigate(Screen.GlobalSearch()) },
                     onNavigateToTools = { navController.navigate(Screen.ToolsHome) },
                     onNavigateToPremium = { navController.navigate(Screen.Premium()) },
-                    onNavigateToLanguage = { navController.navigate(Screen.LanguageSelection(isFirstLaunch = false)) }
+                    onNavigateToLanguage = { navController.navigate(Screen.LanguageSelection(isFirstLaunch = false)) },
+                    onNavigateToRecent = { navController.navigate(Screen.Recent) },
+                    onNavigateToFavorites = { navController.navigate(Screen.Favorites) },
+                    onNavigateToMore = { navController.navigate(Screen.More) }
                 )
             }
 
@@ -256,7 +314,8 @@ fun AppNavigation(
                     onNavigateToTools = { navController.navigate(Screen.ToolsHome) },
                     onNavigateToPremium = { navController.navigate(Screen.Premium()) },
                     onNavigateToLanguage = { navController.navigate(Screen.LanguageSelection(isFirstLaunch = false)) },
-                    onNavigateToPrivacyPolicy = { navController.navigate(Screen.PrivacyPolicy(isFirstLaunch = false)) }
+                    onNavigateToPrivacyPolicy = { navController.navigate(Screen.PrivacyPolicy(isFirstLaunch = false)) },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -338,7 +397,15 @@ fun AppNavigation(
                     onNavigateToWordToPdf = { navController.navigate(Screen.WordToPdf) },
                     onNavigateToPdfToWord = { navController.navigate(Screen.PdfToWord) },
                     onNavigateToCompress = { navController.navigate(Screen.CompressPdf) },
-                    onNavigateToEditPdf = { navController.navigate(Screen.EditPdf) }
+                    onNavigateToEditPdf = { navController.navigate(Screen.EditPdf) },
+                    onNavigateToInvoiceMaker = {
+                        navScope.launch { prefsManager.setInvoicesTabSeen(true) }
+                        navController.navigate(Screen.InvoiceHome)
+                    },
+                    onNavigateToCvMaker = {
+                        navScope.launch { prefsManager.setCvMakerTabSeen(true) }
+                        navController.navigate(Screen.CvMaker)
+                    }
                 )
             }
 
@@ -492,6 +559,145 @@ fun AppNavigation(
                             navController.popBackStack()
                         }
                     }
+                )
+            }
+
+            composable<Screen.InvoiceHome> {
+                LaunchedEffect(Unit) {
+                    if (!invoicesTabSeen) prefsManager.setInvoicesTabSeen(true)
+                }
+                InvoiceHomeScreen(
+                    isPro = isPro,
+                    rewardedAdHelper = rewardedAdHelper,
+                    onCreateNew = { navController.navigate(Screen.InvoiceEditor(0L, DocumentType.INVOICE.name)) },
+                    onCreateWithTemplate = { tplId -> navController.navigate(Screen.InvoiceEditor(0L, DocumentType.INVOICE.name, tplId)) },
+                    onEdit = { id, type -> navController.navigate(Screen.InvoiceEditor(id, type)) },
+                    onPreview = { id -> navController.navigate(Screen.InvoicePreview(id)) },
+                    onNavigateToPremium = { navController.navigate(Screen.Premium()) }
+                )
+            }
+
+            composable<Screen.InvoiceEditor> { entry ->
+                val route = entry.toRoute<Screen.InvoiceEditor>()
+                val docType = runCatching { DocumentType.valueOf(route.type) }.getOrDefault(DocumentType.INVOICE)
+                val editorVm: DocumentEditorViewModel = hiltViewModel(entry)
+                DocumentEditorScreen(
+                    documentId = route.documentId,
+                    documentType = docType,
+                    initialTemplateId = route.templateId,
+                    isPro = isPro,
+                    viewModel = editorVm,
+                    onBack = { navController.popBackStack() },
+                    onOpenPreview = { id -> navController.navigate(Screen.InvoicePreview(id)) },
+                    onOpenTemplates = { id, tplId -> navController.navigate(Screen.InvoiceTemplatePicker(id, tplId)) },
+                    onOpenSignature = { id -> navController.navigate(Screen.InvoiceSignature(id)) },
+                    onOpenInvoiceInfo = { navController.navigate(Screen.InvoiceInfo) },
+                    onOpenBusinessInfo = { navController.navigate(Screen.InvoiceBusinessInfo) },
+                    onOpenAddClient = { navController.navigate(Screen.InvoiceAddClient) },
+                    onOpenAddItems = { navController.navigate(Screen.InvoiceAddItems) },
+                    onOpenTax = { navController.navigate(Screen.InvoiceAddTax) },
+                    onOpenPayments = { navController.navigate(Screen.InvoiceAddPayments) },
+                    onOpenPaymentMethod = { navController.navigate(Screen.InvoicePaymentMethod) },
+                    onOpenTermsNotes = { navController.navigate(Screen.InvoiceTermsNotes) },
+                    onNavigateToPremium = { navController.navigate(Screen.Premium()) }
+                )
+            }
+
+            composable<Screen.InvoiceInfo> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                InvoiceInfoScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceBusinessInfo> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                BusinessInfoScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceAddClient> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                AddClientScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceAddItems> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                AddItemsScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceAddTax> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                AddTaxScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceAddPayments> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                AddPaymentsScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoicePaymentMethod> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                PaymentMethodScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+            composable<Screen.InvoiceTermsNotes> { entry ->
+                val parent = remember(entry) { navController.getBackStackEntry<Screen.InvoiceEditor>() }
+                TermsNotesScreen(viewModel = hiltViewModel(parent), onBack = { navController.popBackStack() })
+            }
+
+            composable<Screen.InvoicePreview> { entry ->
+                val route = entry.toRoute<Screen.InvoicePreview>()
+                InvoicePreviewScreen(
+                    documentId = route.documentId,
+                    isPro = isPro,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id, type -> navController.navigate(Screen.InvoiceEditor(id, type)) },
+                    onChangeTemplate = { id, tplId -> navController.navigate(Screen.InvoiceTemplatePicker(id, tplId)) },
+                    onAddSignature = { id -> navController.navigate(Screen.InvoiceSignature(id)) },
+                    onNavigateToPremium = { navController.navigate(Screen.Premium()) }
+                )
+            }
+
+            composable<Screen.InvoiceTemplatePicker> { entry ->
+                val route = entry.toRoute<Screen.InvoiceTemplatePicker>()
+                val previewVm: PreviewViewModel = hiltViewModel()
+                LaunchedEffect(route.documentId) {
+                    if (route.documentId > 0L) previewVm.load(route.documentId)
+                }
+                val previewState by previewVm.uiState.collectAsState()
+                TemplatePickerScreen(
+                    currentTemplateId = route.currentTemplateId,
+                    isPro = isPro,
+                    currentCustomColor = previewState.document?.customThemeColor,
+                    rewardedAdHelper = rewardedAdHelper,
+                    onSelectTemplate = { tpl ->
+                        if (route.documentId > 0L) {
+                            previewVm.updateTemplate(tpl.id, previewState.document?.customThemeColor)
+                        }
+                        navController.popBackStack()
+                    },
+                    onSelectCustomColor = { hex ->
+                        if (route.documentId > 0L) {
+                            previewVm.updateTemplate(route.currentTemplateId, hex)
+                        }
+                    },
+                    onNavigateToPremium = { navController.navigate(Screen.Premium()) },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable<Screen.InvoiceSignature> { entry ->
+                val route = entry.toRoute<Screen.InvoiceSignature>()
+                val previewVm: PreviewViewModel = hiltViewModel()
+                SignatureScreen(
+                    onSaved = { path ->
+                        previewVm.load(route.documentId)
+                        previewVm.updateSignature(path)
+                        navController.popBackStack()
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable<Screen.CvMaker> {
+                LaunchedEffect(Unit) {
+                    if (!cvMakerTabSeen) prefsManager.setCvMakerTabSeen(true)
+                }
+                CvMakerEntryScreen(
+                    isPro = isPro,
+                    rewardedAdHelper = rewardedAdHelper,
+                    onNavigateToPremium = { navController.navigate(Screen.Premium()) }
                 )
             }
         }

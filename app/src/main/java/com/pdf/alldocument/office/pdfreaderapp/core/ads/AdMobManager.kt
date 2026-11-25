@@ -46,9 +46,6 @@ class AdMobManager @Inject constructor() {
         fun getToolsNativeId(context: Context): String =
             try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.tools_native_id) } catch (_: Exception) { getNativeId(context) }
 
-        fun getOnboardingNativeId(context: Context): String =
-            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.onboarding_native_id) } catch (_: Exception) { getNativeId(context) }
-
         fun getExitDialogNativeId(context: Context): String =
             try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.exit_dialog_native_id) } catch (_: Exception) { getNativeId(context) }
 
@@ -75,7 +72,6 @@ class AdMobManager @Inject constructor() {
         const val KEY_INTERNAL_BANNER = "INTERNAL_BANNER"
         const val KEY_READER_EXIT_INTER = "READER_EXIT_INTER"
         const val KEY_TOOLS_NATIVE = "TOOLS_NATIVE"
-        const val KEY_ONBOARDING_NATIVE = "ONBOARDING_NATIVE"
         const val KEY_EXIT_DIALOG_NATIVE = "EXIT_DIALOG_NATIVE"
 
         // In-memory cache for remote ad values
@@ -96,11 +92,20 @@ class AdMobManager @Inject constructor() {
             put(KEY_INTERNAL_BANNER, "true")
             put(KEY_READER_EXIT_INTER, "true")
             put(KEY_TOOLS_NATIVE, "true")
-            put(KEY_ONBOARDING_NATIVE, "true")
             put(KEY_EXIT_DIALOG_NATIVE, "true")
         }
 
+        private val _isPremiumUserFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+        val isPremiumUserFlow: kotlinx.coroutines.flow.StateFlow<Boolean> = _isPremiumUserFlow
+
+        var isPremiumUser: Boolean
+            get() = _isPremiumUserFlow.value
+            set(value) {
+                _isPremiumUserFlow.value = value
+            }
+
         fun isAdEnabled(key: String, defaultValue: Boolean = true): Boolean {
+            if (isPremiumUser) return false
             val value = adValues[key] ?: return defaultValue
             return value.equals("true", ignoreCase = true)
         }

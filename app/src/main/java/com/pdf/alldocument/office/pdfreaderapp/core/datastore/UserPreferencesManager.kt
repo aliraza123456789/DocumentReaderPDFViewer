@@ -29,6 +29,8 @@ class UserPreferencesManager @Inject constructor(
         val KEY_IS_GRID_VIEW = booleanPreferencesKey("is_grid_view")
         val KEY_PRIVACY_POLICY_ACCEPTED = booleanPreferencesKey("privacy_policy_accepted")
         val KEY_IS_LANGUAGE_SELECTED = booleanPreferencesKey("is_language_selected")
+        val KEY_INVOICES_TAB_SEEN = booleanPreferencesKey("invoices_tab_seen")
+        val KEY_CV_MAKER_TAB_SEEN = booleanPreferencesKey("cv_maker_tab_seen")
     }
 
     val themeModeFlow: Flow<String> = dataStore.data.map { preferences ->
@@ -69,6 +71,14 @@ class UserPreferencesManager @Inject constructor(
 
     val isLanguageSelectedFlow: Flow<Boolean> = dataStore.data.map { preferences ->
         preferences[KEY_IS_LANGUAGE_SELECTED] ?: false
+    }
+
+    val invoicesTabSeenFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[KEY_INVOICES_TAB_SEEN] ?: false
+    }
+
+    val cvMakerTabSeenFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[KEY_CV_MAKER_TAB_SEEN] ?: false
     }
 
     suspend fun setThemeMode(mode: String) {
@@ -129,6 +139,18 @@ class UserPreferencesManager @Inject constructor(
     suspend fun setPrivacyPolicyAccepted(accepted: Boolean) {
         dataStore.edit { preferences ->
             preferences[KEY_PRIVACY_POLICY_ACCEPTED] = accepted
+        }
+    }
+
+    suspend fun setInvoicesTabSeen(seen: Boolean = true) {
+        dataStore.edit { preferences ->
+            preferences[KEY_INVOICES_TAB_SEEN] = seen
+        }
+    }
+
+    suspend fun setCvMakerTabSeen(seen: Boolean = true) {
+        dataStore.edit { preferences ->
+            preferences[KEY_CV_MAKER_TAB_SEEN] = seen
         }
     }
 }

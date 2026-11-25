@@ -4,15 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -41,17 +42,17 @@ enum class AppBottomDestination(
         selectedDrawableRes = R.drawable.home,
         unselectedIcon = Icons.Outlined.Home
     ),
-    RECENT(
-        route = Screen.Recent,
-        label = "Recent",
-        selectedIcon = Icons.Filled.Schedule,
-        unselectedIcon = Icons.Outlined.Schedule
+    INVOICES(
+        route = Screen.InvoiceHome,
+        label = "Invoices",
+        selectedIcon = Icons.Filled.ReceiptLong,
+        unselectedIcon = Icons.Outlined.ReceiptLong
     ),
-    FAVOURITES(
-        route = Screen.Favorites,
-        label = "Favourite",
-        selectedIcon = Icons.Filled.Star,
-        unselectedIcon = Icons.Outlined.StarOutline
+    CV_MAKER(
+        route = Screen.CvMaker,
+        label = "CV Maker",
+        selectedIcon = Icons.Filled.Description,
+        unselectedIcon = Icons.Outlined.Description
     ),
     TOOLS(
         route = Screen.ToolsHome,
@@ -71,6 +72,8 @@ enum class AppBottomDestination(
 fun AppBottomNavigation(
     selectedDestination: AppBottomDestination,
     onDestinationSelected: (AppBottomDestination) -> Unit,
+    showNewInvoiceBadge: Boolean = false,
+    showNewCvMakerBadge: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val activeGreen = Color(0xFF22C55E)
@@ -125,12 +128,30 @@ fun AppBottomNavigation(
                         } else {
                             destination.unselectedIcon
                         }
-                        Icon(
-                            imageVector = iconVector,
-                            contentDescription = destination.label,
-                            modifier = Modifier.size(24.dp),
-                            tint = itemColor
-                        )
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            Icon(
+                                imageVector = iconVector,
+                                contentDescription = destination.label,
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp)
+                                    .size(24.dp),
+                                tint = itemColor
+                            )
+                            val showBadge = (destination == AppBottomDestination.INVOICES && showNewInvoiceBadge) ||
+                                (destination == AppBottomDestination.CV_MAKER && showNewCvMakerBadge)
+                            if (showBadge) {
+                                Text(
+                                    text = "NEW",
+                                    fontSize = 7.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    lineHeight = 8.sp,
+                                    modifier = Modifier
+                                        .background(Color(0xFF22C55E), RoundedCornerShape(4.dp))
+                                        .padding(horizontal = 3.dp, vertical = 1.dp)
+                                )
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(3.dp))

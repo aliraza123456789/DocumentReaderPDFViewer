@@ -52,7 +52,6 @@ android {
             resValue("string", "splash_interstitial_id", "\"ca-app-pub-3568615442442876/9727856678\"")
             resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3568615442442876/6011652148\"")
             resValue("string", "tools_native_id", "\"ca-app-pub-3568615442442876/8607005835\"")
-            resValue("string", "onboarding_native_id", "\"ca-app-pub-3568615442442876/7896559394\"")
             resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3568615442442876/1131181357\"")
             resValue("string", "rewarded_id", "\"ca-app-pub-3568615442442876/5488907962\"")
         }
@@ -68,7 +67,6 @@ android {
             resValue("string", "splash_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
             resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
             resValue("string", "tools_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
-            resValue("string", "onboarding_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
             resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
             resValue("string", "rewarded_id", "\"ca-app-pub-3940256099942544/5224354917\"")
         }

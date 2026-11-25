@@ -10,4 +10,9 @@
     <color name="status_bar_0">#263238</color>
     <color name="status_bar_1">#E53935</color>
     <color name="pdf_color">#E53935</color>
+    <color name="design_brand_primary_100">#FF2962FF</color>
+    <color name="design_page_bg_100">#FFFFFFFF</color>
+    <color name="design_text_primary_100">#FF090E36</color>
+    <color name="settings_text_primary">#FF090E36</color>
+    <color name="sync_icon_primary">#FF090E36</color>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="20.0dp" android:width="20.0dp" android:viewportWidth="20.0" android:viewportHeight="20.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#00000000" android:pathData="M9.75,9.75m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" android:strokeColor="@color/design_text_primary_100" android:strokeWidth="1.5" />
+    <path android:fillColor="#00000000" android:pathData="M12.75,7.75C12.75,6.645 11.855,5.75 10.75,5.75H8.75C7.645,5.75 6.75,6.645 6.75,7.75C6.75,8.855 7.645,9.75 8.75,9.75H10.75C11.855,9.75 12.75,10.645 12.75,11.75C12.75,12.855 11.855,13.75 10.75,13.75H8.75C7.645,13.75 6.75,12.855 6.75,11.75" android:strokeColor="@color/design_text_primary_100" android:strokeWidth="1.5" android:strokeLineCap="round" />
+    <path android:fillColor="@color/design_text_primary_100" android:pathData="M9.75,3.75L10.25,3.75A0.5,0.5 0,0 1,10.75 4.25L10.75,5.25A0.5,0.5 0,0 1,10.25 5.75L9.75,5.75A0.5,0.5 0,0 1,9.25 5.25L9.25,4.25A0.5,0.5 0,0 1,9.75 3.75z" />
+    <path android:fillColor="@color/design_text_primary_100" android:pathData="M9.75,13.75L10.25,13.75A0.5,0.5 0,0 1,10.75 14.25L10.75,15.25A0.5,0.5 0,0 1,10.25 15.75L9.75,15.75A0.5,0.5 0,0 1,9.25 15.25L9.25,14.25A0.5,0.5 0,0 1,9.75 13.75z" />
+</vector>

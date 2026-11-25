@@ -1,0 +1,2195 @@
+[
+  {
+    "country": "Afghanistan",
+    "mcc": [
+      412
+    ],
+    "currenyCode": "AFN",
+    "currenySymbol": "؋",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Albania",
+    "mcc": [
+      276
+    ],
+    "currenyCode": "ALL",
+    "currenySymbol": "Lek",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Algeria",
+    "mcc": [
+      603
+    ],
+    "currenyCode": "DZD",
+    "currenySymbol": "د.ج",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "American Samoa",
+    "mcc": [
+      544
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Andorra",
+    "mcc": [
+      213
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Angola",
+    "mcc": [
+      631
+    ],
+    "currenyCode": "AOA",
+    "currenySymbol": "Kz",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Anguilla",
+    "mcc": [
+      365
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Antigua and Barbuda",
+    "mcc": [
+      344
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Argentina",
+    "mcc": [
+      722
+    ],
+    "currenyCode": "ARS",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Armenia",
+    "mcc": [
+      283
+    ],
+    "currenyCode": "AMD",
+    "currenySymbol": "֏",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Aruba",
+    "mcc": [
+      363
+    ],
+    "currenyCode": "AWG",
+    "currenySymbol": "ƒ",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Australia",
+    "mcc": [
+      505
+    ],
+    "currenyCode": "AUD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 1
+  },
+  {
+    "country": "Austria",
+    "mcc": [
+      232
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Azerbaijan",
+    "mcc": [
+      400
+    ],
+    "currenyCode": "AZN",
+    "currenySymbol": "₼",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bahrain",
+    "mcc": [
+      426
+    ],
+    "currenyCode": "BHD",
+    "currenySymbol": "BD",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bangladesh",
+    "mcc": [
+      470
+    ],
+    "currenyCode": "BDT",
+    "currenySymbol": "৳",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Barbados",
+    "mcc": [
+      342
+    ],
+    "currenyCode": "BBD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Belarus",
+    "mcc": [
+      257
+    ],
+    "currenyCode": "BYN",
+    "currenySymbol": "Br",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Belgium",
+    "mcc": [
+      206
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Belize",
+    "mcc": [
+      702
+    ],
+    "currenyCode": "BZD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Benin",
+    "mcc": [
+      616
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bermuda",
+    "mcc": [
+      350
+    ],
+    "currenyCode": "BMD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bhutan",
+    "mcc": [
+      402
+    ],
+    "currenyCode": "BTN",
+    "currenySymbol": "Nu.",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bolivia",
+    "mcc": [
+      736
+    ],
+    "currenyCode": "BOB",
+    "currenySymbol": "$b",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bosnia and Herzegovina",
+    "mcc": [
+      218
+    ],
+    "currenyCode": "BAM",
+    "currenySymbol": "KM",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Botswana",
+    "mcc": [
+      652
+    ],
+    "currenyCode": "BWP",
+    "currenySymbol": "P",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Brazil",
+    "mcc": [
+      724
+    ],
+    "currenyCode": "BRL",
+    "currenySymbol": "R$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Brunei Darussalam",
+    "mcc": [
+      528
+    ],
+    "currenyCode": "BND",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Bulgaria",
+    "mcc": [
+      284
+    ],
+    "currenyCode": "BGN",
+    "currenySymbol": "лв",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Burkina Faso",
+    "mcc": [
+      613
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Burundi",
+    "mcc": [
+      642
+    ],
+    "currenyCode": "BIF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cambodia",
+    "mcc": [
+      456
+    ],
+    "currenyCode": "KHR",
+    "currenySymbol": "៛",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cameroon",
+    "mcc": [
+      624
+    ],
+    "currenyCode": "XAF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Canada",
+    "mcc": [
+      302
+    ],
+    "currenyCode": "CAD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cape Verde",
+    "mcc": [
+      625
+    ],
+    "currenyCode": "CVE",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cayman Islands",
+    "mcc": [
+      346
+    ],
+    "currenyCode": "KYD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Chad",
+    "mcc": [
+      622
+    ],
+    "currenyCode": "XAF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Chile",
+    "mcc": [
+      730
+    ],
+    "currenyCode": "CLP",
+    "currenySymbol": "$",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "China",
+    "mcc": [
+      460
+    ],
+    "currenyCode": "CNY",
+    "currenySymbol": "¥",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Colombia",
+    "mcc": [
+      732
+    ],
+    "currenyCode": "COP",
+    "currenySymbol": "$",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Costa Rica",
+    "mcc": [
+      712
+    ],
+    "currenyCode": "CRC",
+    "currenySymbol": "₡",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Côte d'Ivoire",
+    "mcc": [
+      612
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Croatia",
+    "mcc": [
+      219
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cuba",
+    "mcc": [
+      368
+    ],
+    "currenyCode": "CUP",
+    "currenySymbol": "$MN",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Curaçao",
+    "mcc": [
+      362
+    ],
+    "currenyCode": "ANG",
+    "currenySymbol": "ƒ",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Caribische gulden",
+    "mcc": [362],
+    "currenyCode": "XCG",
+    "currenySymbol": "Cg",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Cyprus",
+    "mcc": [
+      280
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Czech",
+    "mcc": [
+      230
+    ],
+    "currenyCode": "CZK",
+    "currenySymbol": "Kč",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Denmark",
+    "mcc": [
+      238
+    ],
+    "currenyCode": "DKK",
+    "currenySymbol": "kr",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Djibouti",
+    "mcc": [
+      638
+    ],
+    "currenyCode": "DJF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Dominica",
+    "mcc": [
+      366
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Dominican",
+    "mcc": [
+      370
+    ],
+    "currenyCode": "DOP",
+    "currenySymbol": "RD$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Ecuador",
+    "mcc": [
+      740
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Egypt",
+    "mcc": [
+      602
+    ],
+    "currenyCode": "EGP",
+    "currenySymbol": "£",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "El Salvador",
+    "mcc": [
+      706
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Equatorial Guinea",
+    "mcc": [
+      627
+    ],
+    "currenyCode": "XAF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Eritrea",
+    "mcc": [
+      657
+    ],
+    "currenyCode": "ERN",
+    "currenySymbol": "Nfk",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Estonia",
+    "mcc": [
+      248
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Ethiopia",
+    "mcc": [
+      636
+    ],
+    "currenyCode": "ETB",
+    "currenySymbol": "Br",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Fiji",
+    "mcc": [
+      542
+    ],
+    "currenyCode": "FJD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Finland",
+    "mcc": [
+      244
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "France",
+    "mcc": [
+      208
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 2,
+    "dateFormat": 0
+  },
+  {
+    "country": "French Guiana",
+    "mcc": [
+      340
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "French Polynesia",
+    "mcc": [
+      547
+    ],
+    "currenyCode": "XPF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Gabon",
+    "mcc": [
+      628
+    ],
+    "currenyCode": "XAF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Georgia",
+    "mcc": [
+      282
+    ],
+    "currenyCode": "GEL",
+    "currenySymbol": "₾",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Germany",
+    "mcc": [
+      262
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 1,
+    "dateFormat": 2
+  },
+  {
+    "country": "Ghana",
+    "mcc": [
+      620
+    ],
+    "currenyCode": "GHS",
+    "currenySymbol": "₵",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Gibraltar",
+    "mcc": [
+      266
+    ],
+    "currenyCode": "GIP",
+    "currenySymbol": "£",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Greece",
+    "mcc": [
+      202
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Greenland",
+    "mcc": [
+      290
+    ],
+    "currenyCode": "DKK",
+    "currenySymbol": "kr",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Grenada",
+    "mcc": [
+      352
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Guatemala",
+    "mcc": [
+      704
+    ],
+    "currenyCode": "GTQ",
+    "currenySymbol": "Q",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Guinea",
+    "mcc": [
+      611
+    ],
+    "currenyCode": "GNF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Guinea-Bissau",
+    "mcc": [
+      632
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Guyana",
+    "mcc": [
+      738
+    ],
+    "currenyCode": "GYD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Haiti",
+    "mcc": [
+      372
+    ],
+    "currenyCode": "HTG",
+    "currenySymbol": "G",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Honduras",
+    "mcc": [
+      708
+    ],
+    "currenyCode": "HNL",
+    "currenySymbol": "L",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Hongkong",
+    "mcc": [
+      454
+    ],
+    "currenyCode": "HKD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Hungary",
+    "mcc": [
+      216
+    ],
+    "currenyCode": "HUF",
+    "currenySymbol": "Ft",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Iceland",
+    "mcc": [
+      274
+    ],
+    "currenyCode": "ISK",
+    "currenySymbol": "kr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "India",
+    "mcc": [
+      404,
+      405
+    ],
+    "currenyCode": "INR",
+    "currenySymbol": "₹",
+    "fractionDigits": 2,
+    "numFormat": 3,
+    "dateFormat": 0
+  },
+  {
+    "country": "Indonesia",
+    "mcc": [
+      510
+    ],
+    "currenyCode": "IDR",
+    "currenySymbol": "Rp",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Iran",
+    "mcc": [
+      432
+    ],
+    "currenyCode": "IRR",
+    "currenySymbol": "﷼",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Iraq",
+    "mcc": [
+      418
+    ],
+    "currenyCode": "IQD",
+    "currenySymbol": "ع.د",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Ireland",
+    "mcc": [
+      272
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Israel",
+    "mcc": [
+      425
+    ],
+    "currenyCode": "ILS",
+    "currenySymbol": "₪",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Italy",
+    "mcc": [
+      222
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 1,
+    "dateFormat": 0
+  },
+  {
+    "country": "Jamaica",
+    "mcc": [
+      338
+    ],
+    "currenyCode": "JMD",
+    "currenySymbol": "J$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Japan",
+    "mcc": [
+      440
+    ],
+    "currenyCode": "JPY",
+    "currenySymbol": "¥",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Jordan",
+    "mcc": [
+      416
+    ],
+    "currenyCode": "JOD",
+    "currenySymbol": "د.ا",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Kazakhstan",
+    "mcc": [
+      401
+    ],
+    "currenyCode": "KZT",
+    "currenySymbol": "₸",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Kenya",
+    "mcc": [
+      639
+    ],
+    "currenyCode": "KES",
+    "currenySymbol": "Sh",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Kiribati",
+    "mcc": [
+      545
+    ],
+    "currenyCode": "AUD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Kuwait",
+    "mcc": [
+      419
+    ],
+    "currenyCode": "KWD",
+    "currenySymbol": "د.ك",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Kyrgyzstan",
+    "mcc": [
+      437
+    ],
+    "currenyCode": "KGS",
+    "currenySymbol": "сом",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Laos",
+    "mcc": [
+      457
+    ],
+    "currenyCode": "LAK",
+    "currenySymbol": "₭",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Latvia",
+    "mcc": [
+      247
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Lebanon",
+    "mcc": [
+      415
+    ],
+    "currenyCode": "LBP",
+    "currenySymbol": "£",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Lesotho",
+    "mcc": [
+      651
+    ],
+    "currenyCode": "LSL",
+    "currenySymbol": "L",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Liberia",
+    "mcc": [
+      618
+    ],
+    "currenyCode": "LRD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Libya",
+    "mcc": [
+      606
+    ],
+    "currenyCode": "LYD",
+    "currenySymbol": "ل.د",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Liechtenstein",
+    "mcc": [
+      295
+    ],
+    "currenyCode": "CHF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Lithuania",
+    "mcc": [
+      246
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Luxembourg",
+    "mcc": [
+      270
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Macao",
+    "mcc": [
+      455
+    ],
+    "currenyCode": "MOP",
+    "currenySymbol": "P",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Madagascar",
+    "mcc": [
+      646
+    ],
+    "currenyCode": "MGA",
+    "currenySymbol": "Ar",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Malawi",
+    "mcc": [
+      650
+    ],
+    "currenyCode": "MWK",
+    "currenySymbol": "MK",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Malaysia",
+    "mcc": [
+      502
+    ],
+    "currenyCode": "MYR",
+    "currenySymbol": "RM",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Maldives",
+    "mcc": [
+      472
+    ],
+    "currenyCode": "MVR",
+    "currenySymbol": ".ރ",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mali",
+    "mcc": [
+      610
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Malta",
+    "mcc": [
+      278
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mauritania",
+    "mcc": [
+      609
+    ],
+    "currenyCode": "MRU",
+    "currenySymbol": "UM",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mauritius",
+    "mcc": [
+      617
+    ],
+    "currenyCode": "MUR",
+    "currenySymbol": "₨",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mexico",
+    "mcc": [
+      334
+    ],
+    "currenyCode": "MXN",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Monaco",
+    "mcc": [
+      212
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mongolia",
+    "mcc": [
+      428
+    ],
+    "currenyCode": "MNT",
+    "currenySymbol": "₮",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Montenegro",
+    "mcc": [
+      297
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Montserrat",
+    "mcc": [
+      354
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Morocco",
+    "mcc": [
+      604
+    ],
+    "currenyCode": "MAD",
+    "currenySymbol": "DH",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Mozambique",
+    "mcc": [
+      643
+    ],
+    "currenyCode": "MZN",
+    "currenySymbol": "MT",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Myanmar",
+    "mcc": [
+      414
+    ],
+    "currenyCode": "MMK",
+    "currenySymbol": "Ks",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Namibia",
+    "mcc": [
+      649
+    ],
+    "currenyCode": "NAD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Nepal",
+    "mcc": [
+      429
+    ],
+    "currenyCode": "NPR",
+    "currenySymbol": "₨",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Netherlands",
+    "mcc": [
+      204
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 1,
+    "dateFormat": 3
+  },
+  {
+    "country": "New Caledonia",
+    "mcc": [
+      546
+    ],
+    "currenyCode": "XPF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "New Zealand",
+    "mcc": [
+      530
+    ],
+    "currenyCode": "NZD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Nicaragua",
+    "mcc": [
+      710
+    ],
+    "currenyCode": "NIO",
+    "currenySymbol": "C$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Niger",
+    "mcc": [
+      614
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Nigeria",
+    "mcc": [
+      621
+    ],
+    "currenyCode": "NGN",
+    "currenySymbol": "₦",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Niue",
+    "mcc": [
+      555
+    ],
+    "currenyCode": "NZD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "North Korea",
+    "mcc": [
+      467
+    ],
+    "currenyCode": "KPW",
+    "currenySymbol": "₩",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Norway",
+    "mcc": [
+      242
+    ],
+    "currenyCode": "NOK",
+    "currenySymbol": "kr",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Oman",
+    "mcc": [
+      422
+    ],
+    "currenyCode": "OMR",
+    "currenySymbol": "﷼",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Pakistan",
+    "mcc": [
+      410
+    ],
+    "currenyCode": "PKR",
+    "currenySymbol": "₨",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Palau",
+    "mcc": [
+      552
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Panama",
+    "mcc": [
+      714
+    ],
+    "currenyCode": "PAB",
+    "currenySymbol": "B/.",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Papua New Guinea",
+    "mcc": [
+      537
+    ],
+    "currenyCode": "PGK",
+    "currenySymbol": "K",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Paraguay",
+    "mcc": [
+      744
+    ],
+    "currenyCode": "PYG",
+    "currenySymbol": "Gs",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Peru",
+    "mcc": [
+      716
+    ],
+    "currenyCode": "PEN",
+    "currenySymbol": "S/.",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Philippines",
+    "mcc": [
+      515
+    ],
+    "currenyCode": "PHP",
+    "currenySymbol": "₱",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Poland",
+    "mcc": [
+      260
+    ],
+    "currenyCode": "PLN",
+    "currenySymbol": "zł",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Portugal",
+    "mcc": [
+      268
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Puerto Rico",
+    "mcc": [
+      330
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Qatar",
+    "mcc": [
+      427
+    ],
+    "currenyCode": "QAR",
+    "currenySymbol": "﷼",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Romania",
+    "mcc": [
+      226
+    ],
+    "currenyCode": "RON",
+    "currenySymbol": "lei",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Russia",
+    "mcc": [
+      250
+    ],
+    "currenyCode": "RUB",
+    "currenySymbol": "₽",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Rwanda",
+    "mcc": [
+      635
+    ],
+    "currenyCode": "RWF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Saint Kitts and Nevis",
+    "mcc": [
+      356
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Saint Lucia",
+    "mcc": [
+      358
+    ],
+    "currenyCode": "XCD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Samoa",
+    "mcc": [
+      549
+    ],
+    "currenyCode": "WST",
+    "currenySymbol": "T",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "San Marino",
+    "mcc": [
+      292
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Saudi Arabia",
+    "mcc": [
+      420
+    ],
+    "currenyCode": "SAR",
+    "currenySymbol": "﷼",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Senegal",
+    "mcc": [
+      608
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Serbia",
+    "mcc": [
+      220
+    ],
+    "currenyCode": "RSD",
+    "currenySymbol": "Дин.",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Seychelles",
+    "mcc": [
+      633
+    ],
+    "currenyCode": "SCR",
+    "currenySymbol": "₨",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Sierra Leone",
+    "mcc": [
+      619
+    ],
+    "currenyCode": "SLL",
+    "currenySymbol": "Le",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Singapore",
+    "mcc": [
+      525
+    ],
+    "currenyCode": "SGD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Slovakia",
+    "mcc": [
+      231
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Slovenia",
+    "mcc": [
+      293
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Solomon Islands",
+    "mcc": [
+      540
+    ],
+    "currenyCode": "SBD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Somalia",
+    "mcc": [
+      637
+    ],
+    "currenyCode": "SOS",
+    "currenySymbol": "S",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "South Africa",
+    "mcc": [
+      655
+    ],
+    "currenyCode": "ZAR",
+    "currenySymbol": "R",
+    "fractionDigits": 2,
+    "numFormat": 5,
+    "dateFormat": 5
+  },
+  {
+    "country": "South Korea",
+    "mcc": [
+      450
+    ],
+    "currenyCode": "KRW",
+    "currenySymbol": "₩",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "South Sudan",
+    "mcc": [
+      659
+    ],
+    "currenyCode": "SSP",
+    "currenySymbol": "£",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Spain",
+    "mcc": [
+      214
+    ],
+    "currenyCode": "EUR",
+    "currenySymbol": "€",
+    "fractionDigits": 2,
+    "numFormat": 1,
+    "dateFormat": 1
+  },
+  {
+    "country": "Sri Lanka",
+    "mcc": [
+      413
+    ],
+    "currenyCode": "LKR",
+    "currenySymbol": "₨",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Sudan",
+    "mcc": [
+      634
+    ],
+    "currenyCode": "SDG",
+    "currenySymbol": "ج.س.",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Suriname",
+    "mcc": [
+      746
+    ],
+    "currenyCode": "SRD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Swaziland",
+    "mcc": [
+      653
+    ],
+    "currenyCode": "SZL",
+    "currenySymbol": "L",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Sweden",
+    "mcc": [
+      240
+    ],
+    "currenyCode": "SEK",
+    "currenySymbol": "kr",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Switzerland",
+    "mcc": [
+      228
+    ],
+    "currenyCode": "CHF",
+    "currenySymbol": "Fr",
+    "fractionDigits": 2,
+    "numFormat": 2,
+    "dateFormat": 0
+  },
+  {
+    "country": "Syrian Arab Republic",
+    "mcc": [
+      417
+    ],
+    "currenyCode": "SYP",
+    "currenySymbol": "£",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Taiwan",
+    "mcc": [
+      466
+    ],
+    "currenyCode": "TWD",
+    "currenySymbol": "NT$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Tajikistan",
+    "mcc": [
+      436
+    ],
+    "currenyCode": "TJS",
+    "currenySymbol": "ЅМ",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Tanzania",
+    "mcc": [
+      640
+    ],
+    "currenyCode": "TZS",
+    "currenySymbol": "Sh",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Thailand",
+    "mcc": [
+      520
+    ],
+    "currenyCode": "THB",
+    "currenySymbol": "฿",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "The Bahamas",
+    "mcc": [
+      364
+    ],
+    "currenyCode": "BSD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Timor-Leste",
+    "mcc": [
+      514
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Togo",
+    "mcc": [
+      615
+    ],
+    "currenyCode": "XOF",
+    "currenySymbol": "FCFA",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Tonga",
+    "mcc": [
+      539
+    ],
+    "currenyCode": "TOP",
+    "currenySymbol": "T$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Trinidad and Tobago",
+    "mcc": [
+      374
+    ],
+    "currenyCode": "TTD",
+    "currenySymbol": "TT$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Tunisia",
+    "mcc": [
+      605
+    ],
+    "currenyCode": "TND",
+    "currenySymbol": "د.ت",
+    "fractionDigits": 3,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Turkey",
+    "mcc": [
+      286
+    ],
+    "currenyCode": "TRY",
+    "currenySymbol": "₺",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Turkmenistan",
+    "mcc": [
+      438
+    ],
+    "currenyCode": "TMT",
+    "currenySymbol": "m",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Tuvalu",
+    "mcc": [
+      553
+    ],
+    "currenyCode": "AUD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Uganda",
+    "mcc": [
+      641
+    ],
+    "currenyCode": "UGX",
+    "currenySymbol": "Sh",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Ukraine",
+    "mcc": [
+      255
+    ],
+    "currenyCode": "UAH",
+    "currenySymbol": "₴",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "United Arab Emirates",
+    "mcc": [
+      424,
+      430,
+      431
+    ],
+    "currenyCode": "AED",
+    "currenySymbol": "د.إ",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "United Kingdom",
+    "mcc": [
+      234
+    ],
+    "currenyCode": "GBP",
+    "currenySymbol": "£",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 1
+  },
+  {
+    "country": "United State",
+    "mcc": [
+      312,
+      311,
+      310
+    ],
+    "currenyCode": "USD",
+    "currenySymbol": "$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 4
+  },
+  {
+    "country": "Uruguay",
+    "mcc": [
+      748
+    ],
+    "currenyCode": "UYU",
+    "currenySymbol": "$U",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Uzbekistan",
+    "mcc": [
+      434
+    ],
+    "currenyCode": "UZS",
+    "currenySymbol": "soʻm",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Vanuatu",
+    "mcc": [
+      541
+    ],
+    "currenyCode": "VUV",
+    "currenySymbol": "Vt",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Venezuela",
+    "mcc": [
+      734
+    ],
+    "currenyCode": "VEF",
+    "currenySymbol": "Bs",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Viet Nam",
+    "mcc": [
+      452
+    ],
+    "currenyCode": "VND",
+    "currenySymbol": "₫",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Yemen",
+    "mcc": [
+      421
+    ],
+    "currenyCode": "YER",
+    "currenySymbol": "﷼",
+    "fractionDigits": 0,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Zambia",
+    "mcc": [
+      645
+    ],
+    "currenyCode": "ZMW",
+    "currenySymbol": "ZK",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  },
+  {
+    "country": "Zimbabwe",
+    "mcc": [
+      648
+    ],
+    "currenyCode": " ZWL",
+    "currenySymbol": " Z$",
+    "fractionDigits": 2,
+    "numFormat": 0,
+    "dateFormat": 0
+  }
+
+]

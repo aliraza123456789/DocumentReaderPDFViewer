@@ -61,6 +61,7 @@ class App : Application(), Configuration.Provider {
         CoroutineScope(Dispatchers.Main).launch {
             billingManager.purchaseState.collect { state ->
                 val isPro = state is PurchaseState.Subscribed
+                AdMobManager.isPremiumUser = isPro
                 appOpenAdHelper.isPremiumUser = isPro
                 interstitialAdHelper.isPremiumUser = isPro
             }

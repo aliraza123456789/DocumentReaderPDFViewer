@@ -61,7 +61,8 @@ fun MoreScreen(
     onNavigateToTools: () -> Unit,
     onNavigateToPremium: () -> Unit,
     onNavigateToLanguage: () -> Unit,
-    onNavigateToPrivacyPolicy: () -> Unit
+    onNavigateToPrivacyPolicy: () -> Unit,
+    onBackClick: (() -> Unit)? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as? android.app.Activity
@@ -142,7 +143,7 @@ fun MoreScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            AppTopBar(title = "More")
+            AppTopBar(title = "More", onBackClick = onBackClick)
         }
     ) { padding ->
         LazyColumn(

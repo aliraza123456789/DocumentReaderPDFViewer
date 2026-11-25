@@ -115,4 +115,29 @@ sealed interface Screen {
 
     @Serializable
     data class Premium(val isFromOnboarding: Boolean = false) : Screen
+
+    @Serializable
+    data object InvoiceHome : Screen
+
+    @Serializable
+    data class InvoiceEditor(
+        val documentId: Long = 0L,
+        val type: String = "INVOICE",
+        val templateId: Int = 10001
+    ) : Screen
+
+    @Serializable data object InvoiceInfo : Screen
+    @Serializable data object InvoiceBusinessInfo : Screen
+    @Serializable data object InvoiceAddClient : Screen
+    @Serializable data object InvoiceAddItems : Screen
+    @Serializable data object InvoiceAddTax : Screen
+    @Serializable data object InvoiceAddPayments : Screen
+    @Serializable data object InvoicePaymentMethod : Screen
+    @Serializable data object InvoiceTermsNotes : Screen
+    @Serializable data class InvoicePreview(val documentId: Long) : Screen
+    @Serializable data class InvoiceTemplatePicker(val documentId: Long, val currentTemplateId: Int) : Screen
+    @Serializable data class InvoiceSignature(val documentId: Long) : Screen
+
+    @Serializable
+    data object CvMaker : Screen
 }

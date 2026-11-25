@@ -37,7 +37,8 @@ fun BannerAdView(
     adUnitId: String? = null,
     adKey: String = AdMobManager.KEY_MAIN_BANNER
 ) {
-    if (!AdMobManager.isAdEnabled(adKey)) return
+    val isPremium by AdMobManager.isPremiumUserFlow.collectAsState()
+    if (isPremium || !AdMobManager.isAdEnabled(adKey)) return
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getBannerId(context)
@@ -85,7 +86,8 @@ fun NativeAdCard(
     adKey: String = AdMobManager.KEY_FILE_READER_NATIVE,
     style: NativeAdStyle = NativeAdStyle.MEDIUM
 ) {
-    if (!AdMobManager.isAdEnabled(adKey)) return
+    val isPremium by AdMobManager.isPremiumUserFlow.collectAsState()
+    if (isPremium || !AdMobManager.isAdEnabled(adKey)) return
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getNativeId(context)
@@ -270,7 +272,8 @@ fun FeedNativeAdItem(
     adUnitId: String? = null,
     adKey: String = AdMobManager.KEY_FILE_READER_NATIVE
 ) {
-    if (!AdMobManager.isAdEnabled(adKey)) return
+    val isPremium by AdMobManager.isPremiumUserFlow.collectAsState()
+    if (isPremium || !AdMobManager.isAdEnabled(adKey)) return
 
     val context = LocalContext.current
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()

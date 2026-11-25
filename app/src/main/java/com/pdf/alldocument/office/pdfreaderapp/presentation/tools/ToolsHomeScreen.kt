@@ -199,6 +199,8 @@ fun ToolsHomeScreen(
     onNavigateToPdfToWord: () -> Unit = {},
     onNavigateToCompress: () -> Unit = {},
     onNavigateToEditPdf: () -> Unit = {},
+    onNavigateToInvoiceMaker: () -> Unit = {},
+    onNavigateToCvMaker: () -> Unit = {},
     onMenuClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -235,6 +237,8 @@ fun ToolsHomeScreen(
     // PDF Tools (Icons without background cards)
     val pdfTools = remember {
         listOf(
+            GridToolItem("Invoice Maker", R.drawable.ic_input_template, badge = "NEW", onClick = onNavigateToInvoiceMaker),
+            GridToolItem("CV Maker", R.drawable.ic_input_from, badge = "NEW", onClick = onNavigateToCvMaker),
             GridToolItem("Sign PDF", R.drawable.signpdf, badge = "NEW", onClick = { onNavigateToSign("", "Sign PDF") }),
             GridToolItem("Merge PDF", R.drawable.mergepdf, onClick = onNavigateToMerge),
             GridToolItem("Split PDF", R.drawable.splitpdf, onClick = onNavigateToSplitPdf),

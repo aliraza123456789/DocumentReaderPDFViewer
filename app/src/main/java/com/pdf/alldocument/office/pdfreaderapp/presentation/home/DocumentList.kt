@@ -129,6 +129,8 @@ fun DocumentList(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val hasStoragePermission = com.pdf.alldocument.office.pdfreaderapp.MainActivity.hasStoragePermission(context)
+    val isPremium by com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.isPremiumUserFlow.collectAsState()
+    val shouldShowAds = showAds && !isPremium
 
     val feedAdsMap = remember { mutableStateMapOf<Int, NativeAd>() }
     DisposableEffect(Unit) {
@@ -180,7 +182,7 @@ fun DocumentList(
                         onRenameClick = { onRenameClick(doc) }
                     )
                 }
-                val isSlot = showAds && index > 0 && (index + 1) % AD_SLOT_INTERVAL == 0
+                val isSlot = shouldShowAds && index > 0 && (index + 1) % AD_SLOT_INTERVAL == 0
                 if (isSlot) {
                     val slotIndex = index / AD_SLOT_INTERVAL
                     item(
@@ -213,7 +215,7 @@ fun DocumentList(
                     onRenameClick = { onRenameClick(doc) }
                 )
                 // Sponsored slot every few real rows — mirrors the in-feed "AD" card in the mock.
-                val isSlot = showAds && index > 0 && (index + 1) % AD_SLOT_INTERVAL == 0
+                val isSlot = shouldShowAds && index > 0 && (index + 1) % AD_SLOT_INTERVAL == 0
                 if (isSlot) {
                     FeedNativeAdItem(
                         slotIndex = index / AD_SLOT_INTERVAL,

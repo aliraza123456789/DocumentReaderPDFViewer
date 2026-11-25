@@ -3,7 +3,11 @@ package com.pdf.alldocument.office.pdfreaderapp.di
 import android.content.Context
 import androidx.room.Room
 import com.pdf.alldocument.office.pdfreaderapp.core.database.AppDatabase
+import com.pdf.alldocument.office.pdfreaderapp.core.database.BusinessDao
+import com.pdf.alldocument.office.pdfreaderapp.core.database.ClientDao
 import com.pdf.alldocument.office.pdfreaderapp.core.database.DocumentDao
+import com.pdf.alldocument.office.pdfreaderapp.core.database.InvoiceDocumentDao
+import com.pdf.alldocument.office.pdfreaderapp.core.database.ItemDao
 import com.pdf.alldocument.office.pdfreaderapp.data.repository.DocumentRepositoryImpl
 import com.pdf.alldocument.office.pdfreaderapp.data.repository.PdfToolsRepositoryImpl
 import com.pdf.alldocument.office.pdfreaderapp.data.repository.UserPrefsRepositoryImpl
@@ -37,6 +41,22 @@ object DatabaseModule {
     fun provideDocumentDao(database: AppDatabase): DocumentDao {
         return database.documentDao()
     }
+
+    @Provides
+    @Singleton
+    fun provideBusinessDao(database: AppDatabase): BusinessDao = database.businessDao()
+
+    @Provides
+    @Singleton
+    fun provideClientDao(database: AppDatabase): ClientDao = database.clientDao()
+
+    @Provides
+    @Singleton
+    fun provideItemDao(database: AppDatabase): ItemDao = database.itemDao()
+
+    @Provides
+    @Singleton
+    fun provideInvoiceDocumentDao(database: AppDatabase): InvoiceDocumentDao = database.invoiceDocumentDao()
 }
 
 @Module

@@ -59,15 +59,12 @@ class SplashViewModel @Inject constructor(
 
         viewModelScope.launch {
             val isLanguageSelected = userPrefsRepository.isLanguageSelected.first()
-            val isPrivacyAccepted = userPrefsRepository.isPrivacyPolicyAccepted.first()
             val isOnboardingCompleted = userPrefsRepository.isOnboardingCompleted.first()
 
             if (!isLanguageSelected) {
                 _navigationTarget.value = SplashNavigationTarget.Language
             } else if (!isOnboardingCompleted) {
                 _navigationTarget.value = SplashNavigationTarget.Onboarding
-            } else if (!isPrivacyAccepted) {
-                _navigationTarget.value = SplashNavigationTarget.PrivacyPolicy
             } else {
                 _navigationTarget.value = SplashNavigationTarget.Home
             }

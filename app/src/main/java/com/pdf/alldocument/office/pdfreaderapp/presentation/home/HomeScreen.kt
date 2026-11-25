@@ -65,7 +65,10 @@ fun HomeScreen(
     onNavigateToSearch: () -> Unit,
     onNavigateToTools: () -> Unit,
     onNavigateToPremium: () -> Unit,
-    onNavigateToLanguage: () -> Unit
+    onNavigateToLanguage: () -> Unit = {},
+    onNavigateToRecent: () -> Unit = {},
+    onNavigateToFavorites: () -> Unit = {},
+    onNavigateToMore: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -139,9 +142,11 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             HomeTopBar(
-                onMenuClick = onNavigateToLanguage,
+                onFavoritesClick = onNavigateToFavorites,
+                onRecentClick = onNavigateToRecent,
                 onSearchClick = onNavigateToSearch,
-                onPremiumClick = onNavigateToPremium
+                onPremiumClick = onNavigateToPremium,
+                onMoreClick = onNavigateToMore
             )
         }
     ) { padding ->
@@ -302,9 +307,11 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeTopBar(
-    onMenuClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
+    onRecentClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onPremiumClick: () -> Unit = {}
+    onPremiumClick: () -> Unit = {},
+    onMoreClick: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
@@ -319,44 +326,76 @@ private fun HomeTopBar(
                 text = "My Documents",
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
+                maxLines = 1,
                 color = Color(0xFF111827)
             )
             Text(
                 text = "Your personal library",
                 fontSize = 13.sp,
+                maxLines = 1,
                 color = Color(0xFF94A3B8)
             )
         }
 
-        // RIGHT — Search | Crown | Globe
+        // RIGHT — Favourite | Recent | Search | Crown (compact 36.dp targets)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Search
-            IconButton(onClick = onSearchClick) {
+            IconButton(
+                onClick = onFavoritesClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.StarOutline,
+                    contentDescription = "Favourite",
+                    tint = Color(0xFF374151),
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+
+            IconButton(
+                onClick = onRecentClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Schedule,
+                    contentDescription = "Recent",
+                    tint = Color(0xFF374151),
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+
+            IconButton(
+                onClick = onSearchClick,
+                modifier = Modifier.size(36.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
                     tint = Color(0xFF374151),
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
 
-            // Crown — premium upsell (orange gradient icon from SVG drawable)
-            IconButton(onClick = onPremiumClick) {
+            IconButton(
+                onClick = onPremiumClick,
+                modifier = Modifier.size(36.dp)
+            ) {
                 Icon(
                     painter = painterResource(id = R.drawable.crownicon),
                     contentDescription = "Premium",
-                    tint = Color.Unspecified,   // keeps SVG gradient colours
-                    modifier = Modifier.size(22.dp)
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(21.dp)
                 )
             }
 
-            // Language / Globe
-            IconButton(onClick = onMenuClick) {
+            IconButton(
+                onClick = onMoreClick,
+                modifier = Modifier.size(36.dp)
+            ) {
                 Icon(
-                    imageVector = Icons.Default.Language,
-                    contentDescription = "Language",
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "More & Settings",
                     tint = Color(0xFF374151),
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
         }

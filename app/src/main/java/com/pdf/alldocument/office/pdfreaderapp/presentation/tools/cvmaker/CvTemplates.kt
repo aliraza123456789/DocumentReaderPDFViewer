@@ -1,0 +1,173 @@
+﻿package com.pdf.alldocument.office.pdfreaderapp.presentation.tools.cvmaker
+
+object CvTemplates {
+    // 55 templates matching gg.java (template1..24, template31..61)
+    private val rawSpecs: List<Triple<String, Int, TemplateCategory>> = listOf(
+        Triple("template1", 1, TemplateCategory.PROFESSIONAL),
+        Triple("template2", 2, TemplateCategory.PROFESSIONAL),
+        Triple("template3", 3, TemplateCategory.PROFESSIONAL),
+        Triple("template4", 4, TemplateCategory.PROFESSIONAL),
+        Triple("template5", 5, TemplateCategory.PROFESSIONAL),
+        Triple("template6", 6, TemplateCategory.PROFESSIONAL),
+        Triple("template7", 7, TemplateCategory.PROFESSIONAL),
+        Triple("template8", 8, TemplateCategory.PROFESSIONAL),
+        Triple("template9", 9, TemplateCategory.PROFESSIONAL),
+        Triple("template10", 10, TemplateCategory.PROFESSIONAL),
+        Triple("template11", 11, TemplateCategory.PROFESSIONAL),
+        Triple("template12", 12, TemplateCategory.PROFESSIONAL),
+        Triple("template13", 13, TemplateCategory.PROFESSIONAL),
+        Triple("template14", 14, TemplateCategory.PROFESSIONAL),
+        Triple("template15", 15, TemplateCategory.PROFESSIONAL),
+        Triple("template16", 16, TemplateCategory.PROFESSIONAL),
+        Triple("template17", 17, TemplateCategory.PROFESSIONAL),
+        Triple("template18", 18, TemplateCategory.PROFESSIONAL),
+        Triple("template19", 19, TemplateCategory.PROFESSIONAL),
+        Triple("template20", 20, TemplateCategory.PROFESSIONAL),
+        Triple("template21", 21, TemplateCategory.PROFESSIONAL),
+        Triple("template22", 22, TemplateCategory.PROFESSIONAL),
+        Triple("template23", 23, TemplateCategory.PROFESSIONAL),
+        Triple("template24", 24, TemplateCategory.PROFESSIONAL),
+        Triple("template31", 25, TemplateCategory.MODERN),
+        Triple("template32", 26, TemplateCategory.MODERN),
+        Triple("template33", 27, TemplateCategory.MODERN),
+        Triple("template34", 28, TemplateCategory.MODERN),
+        Triple("template35", 29, TemplateCategory.MODERN),
+        Triple("template36", 30, TemplateCategory.MODERN),
+        Triple("template37", 31, TemplateCategory.MODERN),
+        Triple("template38", 32, TemplateCategory.MODERN),
+        Triple("template39", 33, TemplateCategory.MODERN),
+        Triple("template40", 34, TemplateCategory.MODERN),
+        Triple("template41", 35, TemplateCategory.MODERN),
+        Triple("template42", 36, TemplateCategory.MODERN),
+        Triple("template43", 37, TemplateCategory.MODERN),
+        Triple("template44", 38, TemplateCategory.MODERN),
+        Triple("template45", 39, TemplateCategory.MODERN),
+        Triple("template46", 40, TemplateCategory.MODERN),
+        Triple("template47", 41, TemplateCategory.MODERN),
+        Triple("template48", 42, TemplateCategory.MODERN),
+        Triple("template49", 43, TemplateCategory.PROFESSIONAL),
+        Triple("template50", 44, TemplateCategory.PROFESSIONAL),
+        Triple("template51", 45, TemplateCategory.MODERN),
+        Triple("template52", 46, TemplateCategory.PROFESSIONAL),
+        Triple("template53", 47, TemplateCategory.PROFESSIONAL),
+        Triple("template54", 48, TemplateCategory.PROFESSIONAL),
+        Triple("template55", 49, TemplateCategory.MODERN),
+        Triple("template56", 50, TemplateCategory.PROFESSIONAL),
+        Triple("template57", 51, TemplateCategory.MODERN),
+        Triple("template58", 52, TemplateCategory.MODERN),
+        Triple("template59", 53, TemplateCategory.MODERN),
+        Triple("template60", 54, TemplateCategory.MODERN),
+        Triple("template61", 55, TemplateCategory.MODERN)
+    )
+
+    private data class Palette(val name: String, val primary: Long, val accent: Long, val sidebarBg: Long)
+
+    // 55 unique color palettes â€” one distinct palette per template
+    private val palettes: List<Palette> = listOf(
+        Palette("Oxford Navy", 0xFF1B365D, 0xFF2563EB, 0xFFF1F5F9),
+        Palette("Charcoal", 0xFF1E293B, 0xFF38BDF8, 0xFFF8FAFC),
+        Palette("Deep Teal", 0xFF0F766E, 0xFF14B8A6, 0xFFF0FDFA),
+        Palette("Graphite", 0xFF27272A, 0xFF71717A, 0xFFF4F4F5),
+        Palette("Royal Indigo", 0xFF312E81, 0xFF6366F1, 0xFFEEF2FF),
+        Palette("Burgundy", 0xFF7B1E3C, 0xFFBE123C, 0xFFFFF1F2),
+        Palette("Forest", 0xFF14532D, 0xFF16A34A, 0xFFF0FDF4),
+        Palette("Ocean", 0xFF0C4A6E, 0xFF0284C7, 0xFFF0F9FF),
+        Palette("Plum", 0xFF4C1D95, 0xFF7C3AED, 0xFFF5F3FF),
+        Palette("Sienna", 0xFF7C2D12, 0xFFEA580C, 0xFFFFF7ED),
+        Palette("Steel", 0xFF334155, 0xFF64748B, 0xFFF1F5F9),
+        Palette("Rose Wine", 0xFF831843, 0xFFDB2777, 0xFFFDF2F8),
+        Palette("Cobalt", 0xFF1E40AF, 0xFF3B82F6, 0xFFEFF6FF),
+        Palette("Emerald", 0xFF065F46, 0xFF10B981, 0xFFECFDF5),
+        Palette("Bronze", 0xFF78350F, 0xFFD97706, 0xFFFFFBEB),
+        Palette("Midnight", 0xFF0F172A, 0xFF475569, 0xFFF8FAFC),
+        Palette("Crimson", 0xFF991B1B, 0xFFEF4444, 0xFFFEF2F2),
+        Palette("Cyan", 0xFF155E75, 0xFF06B6D4, 0xFFECFEFF),
+        Palette("Violet", 0xFF5B21B6, 0xFF8B5CF6, 0xFFF5F3FF),
+        Palette("Olive", 0xFF365314, 0xFF65A30D, 0xFFF7FEE7),
+        Palette("Espresso", 0xFF451A03, 0xFFB45309, 0xFFFFFBEB),
+        Palette("Sapphire", 0xFF172554, 0xFF60A5FA, 0xFFEFF6FF),
+        Palette("Coral", 0xFF9A3412, 0xFFF97316, 0xFFFFF7ED),
+        Palette("Ruby", 0xFF881337, 0xFFF43F5E, 0xFFFFF1F2),
+        Palette("Petrol", 0xFF134E4A, 0xFF2DD4BF, 0xFFF0FDFA),
+        Palette("Ink", 0xFF18181B, 0xFF3F3F46, 0xFFF4F4F5),
+        Palette("Azure", 0xFF075985, 0xFF0EA5E9, 0xFFF0F9FF),
+        Palette("Amethyst", 0xFF6B21A8, 0xFFA855F7, 0xFFFAF5FF),
+        Palette("Pine", 0xFF064E3B, 0xFF059669, 0xFFECFDF5),
+        Palette("Terracotta", 0xFF92400E, 0xFFF59E0B, 0xFFFFFBEB),
+        Palette("Prussian", 0xFF1E3A8A, 0xFF2563EB, 0xFFEFF6FF),
+        Palette("Magenta", 0xFF86198F, 0xFFD946EF, 0xFFFDF4FF),
+        Palette("Slate Teal", 0xFF115E59, 0xFF0D9488, 0xFFF0FDFA),
+        Palette("Garnet", 0xFF7F1D1D, 0xFFDC2626, 0xFFFEF2F2),
+        Palette("Moss", 0xFF3F6212, 0xFF84CC16, 0xFFF7FEE7),
+        Palette("Dusk", 0xFF3730A3, 0xFF818CF8, 0xFFEEF2FF),
+        Palette("Copper", 0xFF713F12, 0xFFEAB308, 0xFFFEFCE8),
+        Palette("Marine", 0xFF164E63, 0xFF22D3EE, 0xFFECFEFF),
+        Palette("Onyx", 0xFF262626, 0xFF525252, 0xFFF5F5F5),
+        Palette("Berry", 0xFF9D174D, 0xFFEC4899, 0xFFFDF2F8),
+        Palette("Hunter", 0xFF166534, 0xFF22C55E, 0xFFF0FDF4),
+        Palette("Denim", 0xFF1D4ED8, 0xFF60A5FA, 0xFFEFF6FF),
+        Palette("Auburn", 0xFF7C2D12, 0xFFFB923C, 0xFFFFF7ED),
+        Palette("Orchid", 0xFF701A75, 0xFFC084FC, 0xFFFAF5FF),
+        Palette("Jade", 0xFF047857, 0xFF34D399, 0xFFECFDF5),
+        Palette("Iron", 0xFF3F3F46, 0xFF71717A, 0xFFF4F4F5),
+        Palette("Cerulean", 0xFF0369A1, 0xFF38BDF8, 0xFFF0F9FF),
+        Palette("Mulberry", 0xFF831843, 0xFFF472B6, 0xFFFDF2F8),
+        Palette("Sage", 0xFF15803D, 0xFF4ADE80, 0xFFF0FDF4),
+        Palette("Ultramarine", 0xFF3730A3, 0xFF4F46E5, 0xFFEEF2FF),
+        Palette("Mahogany", 0xFF6C2710, 0xFFD97706, 0xFFFFFBEB),
+        Palette("Lagoon", 0xFF0E7490, 0xFF06B6D4, 0xFFECFEFF),
+        Palette("Scarlet", 0xFFB91C1C, 0xFFF87171, 0xFFFEF2F2),
+        Palette("Pewter", 0xFF475569, 0xFF94A3B8, 0xFFF8FAFC),
+        Palette("Royal", 0xFF2E1065, 0xFF7C3AED, 0xFFF5F3FF)
+    )
+
+    private val all25Styles = TemplateLayoutStyle.entries
+
+    private val styleNames = mapOf(
+        TemplateLayoutStyle.CASCADE_DARK_SIDEBAR to "Cascade",
+        TemplateLayoutStyle.CASCADE_RIGHT_DARK to "Cascade Right",
+        TemplateLayoutStyle.MODERN_SIDEBAR to "Sidebar",
+        TemplateLayoutStyle.RIGHT_SIDEBAR to "Dublin",
+        TemplateLayoutStyle.CUBIC_HEADER_PANEL to "Cubic",
+        TemplateLayoutStyle.CUBIC_LEFT_PANEL to "Cubic Left",
+        TemplateLayoutStyle.CANVA_PILLS_OVERLAP to "Canva Pills",
+        TemplateLayoutStyle.CANVA_PILLS_CENTER to "Canva Center",
+        TemplateLayoutStyle.NOVO_FRAMED_HEADER to "Novo Framed",
+        TemplateLayoutStyle.NOVO_FRAMED_TWO_COL to "Novo Split",
+        TemplateLayoutStyle.CLASSIC_HEADER to "Classic",
+        TemplateLayoutStyle.CLASSIC_HEADER_LEFT_PHOTO to "Classic Left",
+        TemplateLayoutStyle.MINIMAL_EXECUTIVE to "Stockholm",
+        TemplateLayoutStyle.MINIMAL_DOUBLE_RULE to "Executive",
+        TemplateLayoutStyle.CENTERED_HERO to "Hero",
+        TemplateLayoutStyle.CENTERED_PILLS to "Hero Pills",
+        TemplateLayoutStyle.TWO_COLUMN_SPLIT to "Split",
+        TemplateLayoutStyle.TWO_COLUMN_WHITE to "Grid Clean",
+        TemplateLayoutStyle.TIMELINE_ACCENT to "Timeline",
+        TemplateLayoutStyle.TIMELINE_DARK_TOP to "Timeline Pro",
+        TemplateLayoutStyle.PILL_HEADER_STRIPE to "Stripe",
+        TemplateLayoutStyle.RIGHT_STRIPE_PILLS to "Stripe Right",
+        TemplateLayoutStyle.TOP_ACCENT_BAR to "Top Accent",
+        TemplateLayoutStyle.BOTTOM_ACCENT_SPLIT to "Bottom Bar",
+        TemplateLayoutStyle.CORNER_ACCENT_MODERN to "Corner Studio"
+    )
+
+    private val freeDisplayNumbers = setOf(1, 2, 3, 4, 25, 26, 27, 28)
+
+    val all: List<CvTemplate> = rawSpecs.mapIndexed { idx, (id, displayNum, cat) ->
+        val style = all25Styles[idx % all25Styles.size]
+        val palette = palettes[idx % palettes.size]
+        val styleLabel = styleNames[style] ?: "Resume"
+        CvTemplate(
+            id = id,
+            displayNumber = displayNum,
+            name = "$styleLabel ${palette.name}",
+            category = cat,
+            layoutStyle = style,
+            primaryColorHex = palette.primary,
+            accentColorHex = palette.accent,
+            sidebarBgHex = palette.sidebarBg,
+            isPremium = displayNum !in freeDisplayNumbers
+        )
+    }
+}
+
