@@ -33,7 +33,24 @@ class AdMobManager @Inject constructor() {
             context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.appopen_Id)
 
         fun getRewardedId(context: Context): String =
-            context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.rewarded_interstitial_id)
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.rewarded_id) } catch (_: Exception) {
+                context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.rewarded_interstitial_id)
+            }
+
+        fun getSplashInterstitialId(context: Context): String =
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.splash_interstitial_id) } catch (_: Exception) { getInterstitialId(context) }
+
+        fun getReaderExitInterstitialId(context: Context): String =
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.reader_exit_interstitial_id) } catch (_: Exception) { getInterstitialId(context) }
+
+        fun getToolsNativeId(context: Context): String =
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.tools_native_id) } catch (_: Exception) { getNativeId(context) }
+
+        fun getOnboardingNativeId(context: Context): String =
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.onboarding_native_id) } catch (_: Exception) { getNativeId(context) }
+
+        fun getExitDialogNativeId(context: Context): String =
+            try { context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.exit_dialog_native_id) } catch (_: Exception) { getNativeId(context) }
 
         // Tracks whether an interstitial ad is currently showing on screen.
         // Prevents App Open Ad overlap.
@@ -56,6 +73,10 @@ class AdMobManager @Inject constructor() {
         const val KEY_FILE_READER_NATIVE = "FILE_READER_NATIVE"
         const val KEY_MAIN_BANNER = "MAIN_BANNER"
         const val KEY_INTERNAL_BANNER = "INTERNAL_BANNER"
+        const val KEY_READER_EXIT_INTER = "READER_EXIT_INTER"
+        const val KEY_TOOLS_NATIVE = "TOOLS_NATIVE"
+        const val KEY_ONBOARDING_NATIVE = "ONBOARDING_NATIVE"
+        const val KEY_EXIT_DIALOG_NATIVE = "EXIT_DIALOG_NATIVE"
 
         // In-memory cache for remote ad values
         private val adValues = HashMap<String, String>().apply {
@@ -73,6 +94,10 @@ class AdMobManager @Inject constructor() {
             put(KEY_FILE_READER_NATIVE, "true")
             put(KEY_MAIN_BANNER, "true")
             put(KEY_INTERNAL_BANNER, "true")
+            put(KEY_READER_EXIT_INTER, "true")
+            put(KEY_TOOLS_NATIVE, "true")
+            put(KEY_ONBOARDING_NATIVE, "true")
+            put(KEY_EXIT_DIALOG_NATIVE, "true")
         }
 
         fun isAdEnabled(key: String, defaultValue: Boolean = true): Boolean {
@@ -83,6 +108,9 @@ class AdMobManager @Inject constructor() {
         // Native Ad preloading is completely disabled.
         // Ads are requested and rendered on-demand in their respective activities/screens.
         fun consumePreloadedNativeAd(): com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd? = null
+
+        private val _isInitializedFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+        val isInitializedFlow: kotlinx.coroutines.flow.StateFlow<Boolean> = _isInitializedFlow
     }
 
     @Volatile
@@ -103,7 +131,11 @@ class AdMobManager @Inject constructor() {
                 object : com.google.android.libraries.ads.mobile.sdk.initialization.OnAdapterInitializationCompleteListener {
                     override fun onAdapterInitializationComplete(status: com.google.android.libraries.ads.mobile.sdk.initialization.InitializationStatus) {
                         isInitialized = true
-                        Log.d(TAG, "GMA Next-Gen MobileAds initialized successfully: $status")
+                        _isInitializedFlow.value = true
+                        Log.d(TAG, "GMA MobileAds initialized successfully: $status")
+                        status.adapterStatusMap.forEach { (adapterClass, adapterStatus) ->
+                            Log.d(TAG, "Mediation Adapter: $adapterClass, State: ${adapterStatus.initializationState}, Description: ${adapterStatus.description}")
+                        }
                         onComplete?.invoke()
                     }
                 }

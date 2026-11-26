@@ -171,7 +171,10 @@ fun ScanToPdfScreen(onBack: () -> Unit, viewModel: ScanToPdfViewModel = hiltView
                 Spacer(Modifier.height(20.dp))
                 Text("Recent Scans", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFF334155), modifier = Modifier.align(Alignment.Start))
                 Spacer(Modifier.height(8.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(state.recentScans) { file ->
                         ScanRow(
                             name = file.name,
@@ -182,6 +185,13 @@ fun ScanToPdfScreen(onBack: () -> Unit, viewModel: ScanToPdfViewModel = hiltView
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard(
+                modifier = Modifier.fillMaxWidth(),
+                adUnitId = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getToolsNativeId(context),
+                adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_TOOLS_NATIVE,
+                style = com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle.MEDIUM
+            )
         }
     }
 }

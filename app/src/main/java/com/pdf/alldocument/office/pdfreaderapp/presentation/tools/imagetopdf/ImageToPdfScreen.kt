@@ -169,23 +169,32 @@ fun ImageToPdfScreen(onBack: () -> Unit, viewModel: ImageToPdfViewModel = hiltVi
             }
 
             state.resultFile?.let { file ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFFECFDF5),
-                    border = BorderStroke(1.dp, Color(0xFFA7F3D0)),
-                    modifier = Modifier.fillMaxWidth().padding(16.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(12.dp)
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFFECFDF5),
+                        border = BorderStroke(1.dp, Color(0xFFA7F3D0)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Conversion Successful!", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF065F46))
-                            Text(file.name, fontSize = 11.sp, color = Color(0xFF047857))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(12.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Conversion Successful!", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF065F46))
+                                Text(file.name, fontSize = 11.sp, color = Color(0xFF047857))
+                            }
+                            TextButton(onClick = { context.startActivity(viewModel.openResultIntent(context)!!) }) { Text("View", color = Color(0xFF059669)) }
+                            TextButton(onClick = { context.startActivity(viewModel.shareResultIntent(context)!!) }) { Text("Share", color = Color(0xFF059669)) }
                         }
-                        TextButton(onClick = { context.startActivity(viewModel.openResultIntent(context)!!) }) { Text("View", color = Color(0xFF059669)) }
-                        TextButton(onClick = { context.startActivity(viewModel.shareResultIntent(context)!!) }) { Text("Share", color = Color(0xFF059669)) }
                     }
+                    Spacer(Modifier.height(12.dp))
+                    com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        adUnitId = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getToolsNativeId(context),
+                        adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_TOOLS_NATIVE,
+                        style = com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle.SMALL
+                    )
                 }
             }
         }
@@ -243,6 +252,14 @@ private fun EmptyState(onPick: () -> Unit) {
                 )
             }
         }
+        Spacer(modifier = Modifier.height(16.dp))
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard(
+            modifier = Modifier.fillMaxWidth(),
+            adUnitId = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getToolsNativeId(ctx),
+            adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_TOOLS_NATIVE,
+            style = com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle.MEDIUM
+        )
     }
 }
 

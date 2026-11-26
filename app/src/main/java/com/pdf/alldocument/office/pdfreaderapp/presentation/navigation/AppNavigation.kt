@@ -65,7 +65,10 @@ import com.pdf.alldocument.office.pdfreaderapp.presentation.viewer.pdf.PdfViewer
 
 @OptIn(ExperimentalSerializationApi::class)
 @Composable
-fun AppNavigation(navController: NavHostController) {
+fun AppNavigation(
+    navController: NavHostController,
+    interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper? = null
+) {
     val context = LocalContext.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -263,6 +266,19 @@ fun AppNavigation(navController: NavHostController) {
                     initialType = route.initialType,
                     onNavigateBack = { navController.popBackStack() },
                     onDocumentClick = { doc ->
+                        val act = context as? android.app.Activity
+                        if (act != null && interstitialAdHelper != null) {
+                            val adKey = if (doc.extension.equals("pdf", ignoreCase = true)) {
+                                com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_PDF_INTERNAL_INTER
+                            } else {
+                                com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_ALL_INTERNAL_INTER
+                            }
+                            interstitialAdHelper.showAd(
+                                activity = act,
+                                adKey = adKey,
+                                frequencyEveryClicks = 2
+                            )
+                        }
                         if (doc.extension.equals("pdf", ignoreCase = true)) {
                             navController.navigate(Screen.PdfViewer(filePath = doc.path, title = doc.name))
                         } else {

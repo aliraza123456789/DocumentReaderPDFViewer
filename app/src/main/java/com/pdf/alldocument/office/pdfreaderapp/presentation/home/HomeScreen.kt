@@ -71,6 +71,11 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var documentToDelete by remember { mutableStateOf<DocumentItem?>(null) }
     var documentToRename by remember { mutableStateOf<DocumentItem?>(null) }
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    androidx.activity.compose.BackHandler(enabled = !showExitDialog) {
+        showExitDialog = true
+    }
 
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
@@ -240,6 +245,48 @@ fun HomeScreen(
                 onConfirm = { newName ->
                     viewModel.onEvent(HomeEvent.DocumentRenamed(doc, newName))
                     documentToRename = null
+                }
+            )
+        }
+
+        // App Exit confirmation dialog with Native Ad
+        if (showExitDialog) {
+            AlertDialog(
+                onDismissRequest = { showExitDialog = false },
+                title = {
+                    Text(
+                        text = "Exit Document Reader?",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                },
+                text = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Do you really want to close the app?",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard(
+                            adUnitId = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getExitDialogNativeId(context),
+                            adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_EXIT_DIALOG_NATIVE,
+                            style = com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle.SMALL
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showExitDialog = false
+                        activity?.finish()
+                    }) {
+                        Text("Exit", color = Color(0xFFDC2626), fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showExitDialog = false }) {
+                        Text("Cancel")
+                    }
                 }
             )
         }

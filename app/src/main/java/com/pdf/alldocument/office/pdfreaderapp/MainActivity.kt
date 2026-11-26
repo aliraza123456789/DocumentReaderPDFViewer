@@ -15,16 +15,27 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.lifecycleScope
@@ -43,6 +54,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var inAppUpdateManager: InAppUpdateManager
+
+    @Inject
+    lateinit var interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 
     private val pendingExternalPdf = kotlinx.coroutines.flow.MutableStateFlow<com.pdf.alldocument.office.pdfreaderapp.core.util.UriUtils.ParsedFileInfo?>(null)
 
@@ -66,9 +80,6 @@ class MainActivity : ComponentActivity() {
             )
         )
 
-        // Check for in-app updates
-        inAppUpdateManager.checkForUpdate(this)
-
         setContent {
             DocumentReaderTheme {
                 val navController = rememberNavController()
@@ -81,6 +92,26 @@ class MainActivity : ComponentActivity() {
 
                 // Track if permissions have been checked/requested for MainActivity main screen
                 var hasRequestedPermissionOnMainScreen by rememberSaveable { mutableStateOf(false) }
+
+                // Track if in-app update check has been executed for this session
+                var hasCheckedForUpdate by rememberSaveable { mutableStateOf(false) }
+
+                val snackbarHostState = remember { SnackbarHostState() }
+                val isUpdateDownloaded by inAppUpdateManager.isUpdateDownloaded.collectAsStateWithLifecycle()
+
+                // Show restart prompt when an update has downloaded in the background
+                LaunchedEffect(isUpdateDownloaded) {
+                    if (isUpdateDownloaded) {
+                        val result = snackbarHostState.showSnackbar(
+                            message = "An update has just been downloaded.",
+                            actionLabel = "Restart",
+                            duration = SnackbarDuration.Indefinite
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            inAppUpdateManager.completeUpdate()
+                        }
+                    }
+                }
 
                 // Navigate directly to viewer if an external PDF was opened
                 LaunchedEffect(Unit) {
@@ -100,16 +131,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Request permissions ONLY when the user reaches the main screen (Screen.Home),
+                // Check for updates and request permissions ONLY when the user reaches the main screen (Screen.Home),
                 // NEVER during SplashScreen, PrivacyPolicy, or Onboarding.
                 LaunchedEffect(currentRoute) {
                     val isMainScreen = currentRoute == Screen.Home.serializer().descriptor.serialName ||
                             currentRoute?.contains("Home") == true
 
-                    if (isMainScreen && !hasRequestedPermissionOnMainScreen) {
-                        hasRequestedPermissionOnMainScreen = true
-                        requestAppPermissions { permissions ->
-                            permissionLauncher.launch(permissions)
+                    if (isMainScreen) {
+                        if (!hasRequestedPermissionOnMainScreen) {
+                            hasRequestedPermissionOnMainScreen = true
+                            requestAppPermissions { permissions ->
+                                permissionLauncher.launch(permissions)
+                            }
+                        }
+
+                        if (!hasCheckedForUpdate) {
+                            hasCheckedForUpdate = true
+                            inAppUpdateManager.checkForUpdate(this@MainActivity)
                         }
                     }
                 }
@@ -118,10 +156,29 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation(navController = navController)
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AppNavigation(navController = navController, interstitialAdHelper = interstitialAdHelper)
+                        SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .padding(16.dp)
+                        )
+                    }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        inAppUpdateManager.onResume(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        inAppUpdateManager.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

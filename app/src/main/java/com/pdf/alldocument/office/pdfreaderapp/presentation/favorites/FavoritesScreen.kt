@@ -37,8 +37,14 @@ fun FavoritesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context as? android.app.Activity
     var documentToDelete by remember { mutableStateOf<DocumentItem?>(null) }
     var documentToRename by remember { mutableStateOf<DocumentItem?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.interstitialAdHelper.loadAd(context)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.refresh()
@@ -49,9 +55,25 @@ fun FavoritesScreen(
             when (effect) {
                 is FavoritesEffect.NavigateToPdfViewer -> {
                     onNavigateToPdfViewer(effect.document)
+                    val adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_PDF_INTERNAL_INTER
+                    if (activity != null) {
+                        viewModel.interstitialAdHelper.showAd(
+                            activity = activity,
+                            adKey = adKey,
+                            frequencyEveryClicks = 2
+                        )
+                    }
                 }
                 is FavoritesEffect.NavigateToOfficeViewer -> {
                     onNavigateToOfficeViewer(effect.document)
+                    val adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_ALL_INTERNAL_INTER
+                    if (activity != null) {
+                        viewModel.interstitialAdHelper.showAd(
+                            activity = activity,
+                            adKey = adKey,
+                            frequencyEveryClicks = 2
+                        )
+                    }
                 }
                 is FavoritesEffect.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(effect.message)

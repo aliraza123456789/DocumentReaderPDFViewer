@@ -1,6 +1,7 @@
 ﻿package com.pdf.alldocument.office.pdfreaderapp.presentation.viewer.office
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -34,7 +35,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OfficeViewerViewModel @Inject constructor(
-    private val documentRepository: DocumentRepository
+    private val documentRepository: DocumentRepository,
+    val interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 ) : ViewModel() {
     fun recordOpened(path: String) {
         viewModelScope.launch {
@@ -52,8 +54,21 @@ fun OfficeViewerScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = context as? Activity
+    val enterTime = remember { System.currentTimeMillis() }
     val file = remember(filePath) { File(filePath) }
     val extension = remember(filePath) { FileUtils.getFileExtension(filePath) }
+
+    val handleBack: () -> Unit = {
+        val duration = System.currentTimeMillis() - enterTime
+        if (activity != null) {
+            viewModel.interstitialAdHelper.showReaderExitAd(activity, duration, onBack)
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(onBack = handleBack)
 
     LaunchedEffect(filePath) {
         viewModel.recordOpened(filePath)
@@ -65,7 +80,7 @@ fun OfficeViewerScreen(
         topBar = {
             AppTopBar(
                 title = title.ifEmpty { file.name },
-                onBackClick = onBack,
+                onBackClick = handleBack,
                 actions = {
                     IconButton(onClick = { ShareUtils.shareFile(context, filePath) }) {
                         Icon(Icons.Default.Share, contentDescription = "Share")

@@ -31,7 +31,8 @@ sealed interface RecentEffect {
 
 @HiltViewModel
 class RecentViewModel @Inject constructor(
-    private val documentRepository: DocumentRepository
+    private val documentRepository: DocumentRepository,
+    val interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RecentState())

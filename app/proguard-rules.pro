@@ -51,5 +51,14 @@
 
 # Google Play Services, Ads & Billing
 -keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.android.libraries.ads.mobile.sdk.** { *; }
+-keep class com.google.ads.mediation.** { *; }
+-dontwarn com.google.ads.mediation.**
+-keep class com.unity3d.ads.** { *; }
+-keep class com.unity3d.services.** { *; }
+-dontwarn com.unity3d.ads.**
+-dontwarn com.unity3d.services.**
+-keep class com.facebook.ads.** { *; }
+-dontwarn com.facebook.ads.**
 -keep public class com.android.billingclient.** { *; }
 -keep class com.google.android.play.core.** { *; }

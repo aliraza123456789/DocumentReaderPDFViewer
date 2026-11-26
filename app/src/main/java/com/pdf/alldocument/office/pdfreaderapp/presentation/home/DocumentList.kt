@@ -26,11 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
-import com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager
-import com.pdf.alldocument.office.pdfreaderapp.core.ads.FeedNativeAdView
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.FeedNativeAdItem
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.*
 import com.pdf.alldocument.office.pdfreaderapp.domain.model.DocumentItem
 import com.pdf.alldocument.office.pdfreaderapp.domain.model.DocumentType
@@ -174,14 +170,29 @@ fun DocumentList(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(documents, key = { it.path }) { doc ->
-                DocumentGridCard(
-                    document = doc,
-                    onClick = { onDocumentClick(doc) },
-                    onFavoriteClick = { onFavoriteClick(doc) },
-                    onDeleteClick = { onDeleteClick(doc) },
-                    onRenameClick = { onRenameClick(doc) }
-                )
+            documents.forEachIndexed { index, doc ->
+                item(key = doc.path) {
+                    DocumentGridCard(
+                        document = doc,
+                        onClick = { onDocumentClick(doc) },
+                        onFavoriteClick = { onFavoriteClick(doc) },
+                        onDeleteClick = { onDeleteClick(doc) },
+                        onRenameClick = { onRenameClick(doc) }
+                    )
+                }
+                val isSlot = showAds && index > 0 && (index + 1) % AD_SLOT_INTERVAL == 0
+                if (isSlot) {
+                    val slotIndex = index / AD_SLOT_INTERVAL
+                    item(
+                        key = "grid_ad_$slotIndex",
+                        span = { GridItemSpan(2) }
+                    ) {
+                        FeedNativeAdItem(
+                            slotIndex = slotIndex,
+                            adsMap = feedAdsMap
+                        )
+                    }
+                }
             }
         }
     } else {
@@ -468,168 +479,6 @@ private fun extensionColor(extension: String): Color = when (extension.lowercase
     "ppt", "pptx", "pps", "ppsx" -> ColorPpt
     "txt", "log" -> ColorTxt
     else -> MaterialTheme.colorScheme.primary
-}
-
-/**
- * In-feed sponsored Native Ad slot — loads real AdMob Native Ad and displays it
- * with the exact same lavender card design (app icon, AD disclosure, headline,
- * body description, and purple gradient CTA button).
- */
-@Composable
-fun FeedNativeAdItem(
-    slotIndex: Int,
-    adsMap: MutableMap<Int, NativeAd>,
-    modifier: Modifier = Modifier
-) {
-    if (!AdMobManager.isAdEnabled(AdMobManager.KEY_FILE_READER_NATIVE)) return
-
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var loadAttempted by remember(slotIndex) { mutableStateOf(false) }
-
-    LaunchedEffect(slotIndex) {
-        if (!adsMap.containsKey(slotIndex) && !loadAttempted) {
-            loadAttempted = true
-            val targetId = AdMobManager.getNativeId(context)
-            val request = NativeAdRequest.Builder(
-                targetId,
-                listOf(NativeAd.NativeAdType.NATIVE)
-            ).build()
-            try {
-                NativeAdLoader.load(
-                    request,
-                    object : NativeAdLoaderCallback {
-                        override fun onNativeAdLoaded(nativeAd: NativeAd) {
-                            adsMap[slotIndex] = nativeAd
-                            android.util.Log.d("FeedNativeAd", "Feed Native Ad loaded directly: ${nativeAd.headline}")
-                        }
-
-                        override fun onAdFailedToLoad(adError: com.google.android.libraries.ads.mobile.sdk.common.LoadAdError) {
-                            android.util.Log.e("FeedNativeAd", "Feed Native Ad failed to load: ${adError.message}")
-                        }
-                    }
-                )
-            } catch (e: Exception) {
-                android.util.Log.e("FeedNativeAd", "Failed to load Feed Native Ad", e)
-            }
-        }
-    }
-
-    val nativeAd = adsMap[slotIndex]
-    if (nativeAd != null) {
-        FeedNativeAdView(
-            nativeAd = nativeAd,
-            modifier = modifier
-        )
-    } else {
-        AdBannerCard(modifier = modifier)
-    }
-}
-
-/**
- * In-feed sponsored card — soft lavender surface, an "AD" tag, a 2x2 app-style
- * glyph, a two-line pitch, and a gradient "Sign up" pill. Purely decorative;
- * wire onSignUpClick / onDismiss to real ad-SDK callbacks when available.
- */
-@Composable
-fun AdBannerCard(
-    onSignUpClick: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {
-    // Fixed light palette for the whole card — ad units render the same in
-    // light and dark app themes, so every color here is hardcoded instead of
-    // pulled from MaterialTheme (that's what was making the text invisible
-    // in dark mode: it was inheriting the theme's light-on-dark content color).
-    val adCardBg = Color(0xFFF0FDF4)
-    val adHeadlineColor = Color(0xFF1B1B24)
-    val adBodyColor = Color(0xFF6B6B7A)
-    val adTagColor = Color(0xFF16A34A)
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = adCardBg, contentColor = adHeadlineColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FourSquareGlyph()
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "AD",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = adTagColor,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFFDCFCE7))
-                            .padding(horizontal = 6.dp, vertical = 1.dp)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Enhance the Passenger Experience",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = adHeadlineColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Discover the cabin interior products of the future.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = adBodyColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(SolidColor(Color(0xFF34C759)))
-                        .clickable(onClick = onSignUpClick)
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        text = "Sign up",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Four-color 2x2 square glyph (generic "app" mark) used on the ad card. */
-@Composable
-private fun FourSquareGlyph(size: androidx.compose.ui.unit.Dp = 44.dp) {
-    val colors = listOf(Color(0xFFEF5350), Color(0xFF66BB6A), Color(0xFF42A5F5), Color(0xFFFFC107))
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(Modifier.size(size / 3).clip(RoundedCornerShape(3.dp)).background(colors[0]))
-                Box(Modifier.size(size / 3).clip(RoundedCornerShape(3.dp)).background(colors[1]))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(Modifier.size(size / 3).clip(RoundedCornerShape(3.dp)).background(colors[2]))
-                Box(Modifier.size(size / 3).clip(RoundedCornerShape(3.dp)).background(colors[3]))
-            }
-        }
-    }
 }
 
 /**

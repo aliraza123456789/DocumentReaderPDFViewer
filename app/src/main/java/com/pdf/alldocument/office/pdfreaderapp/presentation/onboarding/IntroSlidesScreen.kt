@@ -111,12 +111,21 @@ fun IntroSlidesScreen(
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = pages[page].illustrationRes),
-                        contentDescription = pages[page].title,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(280.dp)
-                    )
+                    if (page == pages.lastIndex) {
+                        com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            adUnitId = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getOnboardingNativeId(androidx.compose.ui.platform.LocalContext.current),
+                            adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_ONBOARDING_NATIVE,
+                            style = com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle.MEDIUM
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(id = pages[page].illustrationRes),
+                            contentDescription = pages[page].title,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(280.dp)
+                        )
+                    }
                 }
 
                 // ── Dark navy card content ───────────────────────────────────

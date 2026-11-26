@@ -35,6 +35,7 @@ class PdfViewerViewModel @Inject constructor(
     private val pdfRendererEngine: PdfRendererEngine,
     private val documentRepository: DocumentRepository,
     private val analyticsManager: AnalyticsManager,
+    val interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 

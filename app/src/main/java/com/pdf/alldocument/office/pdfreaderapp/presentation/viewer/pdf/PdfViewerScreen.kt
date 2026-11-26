@@ -1,5 +1,7 @@
 package com.pdf.alldocument.office.pdfreaderapp.presentation.viewer.pdf
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -44,8 +46,28 @@ fun PdfViewerScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val activity = context as? Activity
+    val enterTime = remember { System.currentTimeMillis() }
     val coroutineScope = rememberCoroutineScope()
     var showJumpDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.interstitialAdHelper.loadAd(
+            context,
+            com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
+        )
+    }
+
+    val handleBack: () -> Unit = {
+        val duration = System.currentTimeMillis() - enterTime
+        if (activity != null) {
+            viewModel.interstitialAdHelper.showReaderExitAd(activity, duration, onBack)
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(onBack = handleBack)
 
     LaunchedEffect(filePath) {
         viewModel.initialize(filePath, title, lastReadPage)
@@ -77,7 +99,7 @@ fun PdfViewerScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = handleBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },

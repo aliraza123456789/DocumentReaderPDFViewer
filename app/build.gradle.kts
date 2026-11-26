@@ -18,8 +18,8 @@ android {
         applicationId = "com.pdf.alldocument.office.pdfreaderapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "6.0.6"
+        versionCode = 14
+        versionName = "6.0.14"
 
         val props = Properties().apply {
             val f = rootProject.file("local.properties")
@@ -44,27 +44,33 @@ android {
                 debugSymbolLevel = "FULL"
             }
             resValue("string", "app_Id", "\"ca-app-pub-3568615442442876~9923059144\"")
-            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/7813337911\"")
-            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/2716923906\"")
-            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/5019653618\"")
+            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/4036546290\"")
+            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/8170911620\"")
+            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/1303230881\"")
             resValue("string", "appopen_Id", "\"ca-app-pub-3568615442442876/5127464821\"")
-            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/8743101192\"")
+            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/5488907962\"")
+            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3568615442442876/9727856678\"")
+            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3568615442442876/6011652148\"")
+            resValue("string", "tools_native_id", "\"ca-app-pub-3568615442442876/8607005835\"")
+            resValue("string", "onboarding_native_id", "\"ca-app-pub-3568615442442876/7896559394\"")
+            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3568615442442876/1131181357\"")
+            resValue("string", "rewarded_id", "\"ca-app-pub-3568615442442876/5488907962\"")
         }
         debug {
             isMinifyEnabled = false
-            resValue("string", "app_Id", "\"ca-app-pub-3568615442442876~9923059144\"")
-            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/7813337911\"")
-            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/2716923906\"")
-            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/5019653618\"")
-            resValue("string", "appopen_Id", "\"ca-app-pub-3568615442442876/5127464821\"")
-            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/8743101192\"")
 
-           /* resValue("string", "app_Id", "\"ca-app-pub-3940256099942544~3347511713\"")
+            resValue("string", "app_Id", "\"ca-app-pub-3940256099942544~3347511713\"")
             resValue("string", "banner_Id", "\"ca-app-pub-3940256099942544/2014213617\"")
             resValue("string", "native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
             resValue("string", "interstitial_Id", "\"ca-app-pub-3940256099942544/1033173712\"")
             resValue("string", "appopen_Id", "\"ca-app-pub-3940256099942544/9257395921\"")
-            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3940256099942544/5354046379\"")*/
+            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3940256099942544/5354046379\"")
+            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
+            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
+            resValue("string", "tools_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "onboarding_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "rewarded_id", "\"ca-app-pub-3940256099942544/5224354917\"")
         }
     }
     compileOptions {
@@ -75,6 +81,7 @@ android {
         compose = true
         buildConfig = true
         resValues = true
+
     }
 }
 
@@ -146,6 +153,9 @@ dependencies {
 
     // Monetization & Play Services (GMA Next-Gen SDK & UMP Consent)
     implementation(libs.ads.mobile.sdk)
+    implementation(libs.ads.mediation.unity)
+    implementation(libs.unity.ads)
+    implementation(libs.ads.mediation.facebook)
     implementation(libs.user.messaging.platform)
     implementation(libs.play.billing.ktx)
     implementation(libs.play.app.update.ktx)
@@ -164,4 +174,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+configurations.all {
+    exclude(group = "com.google.android.gms", module = "play-services-ads")
+    exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
+    exclude(group = "com.google.android.gms", module = "play-services-ads-api")
 }

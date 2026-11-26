@@ -26,8 +26,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -40,6 +42,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.FeedNativeAdItem
 import com.pdf.alldocument.office.pdfreaderapp.domain.model.DocumentItem
 import com.pdf.alldocument.office.pdfreaderapp.domain.model.DocumentType
 import kotlinx.coroutines.launch
@@ -146,6 +150,13 @@ fun FileManagerScreen(
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val entries = state.entries
+    val feedAdsMap = remember { mutableStateMapOf<Int, NativeAd>() }
+    DisposableEffect(Unit) {
+        onDispose {
+            feedAdsMap.values.forEach { it.destroy() }
+            feedAdsMap.clear()
+        }
+    }
 
     // Favourites and Tools are real routes, so the bar shows no selected item there.
     val selectedTab = when (state.source) {
@@ -264,7 +275,10 @@ fun FileManagerScreen(
                             }
 
                             is ListEntry.Ad ->
-                                AdBanner(onSignUpClick = onNavigateToPremium)
+                                FeedNativeAdItem(
+                                    slotIndex = index,
+                                    adsMap = feedAdsMap
+                                )
                         }
                     }
                 }
@@ -297,7 +311,11 @@ fun FileManagerScreen(
                                 )
                             }
 
-                            is ListEntry.Ad -> AdBanner(onSignUpClick = onNavigateToPremium)
+                            is ListEntry.Ad ->
+                                FeedNativeAdItem(
+                                    slotIndex = index,
+                                    adsMap = feedAdsMap
+                                )
                         }
                     }
                 }

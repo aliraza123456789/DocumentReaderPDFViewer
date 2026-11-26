@@ -1,5 +1,7 @@
 package com.pdf.alldocument.office.pdfreaderapp.core.ads
 
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
@@ -69,6 +71,8 @@ enum class NativeAdStyle {
     FEED
 }
 
+private val mainHandler = Handler(Looper.getMainLooper())
+
 /**
  * Professional Native Ad Composable supporting Medium, Small, Feed & Horizontal Media styles,
  * with proper asset view bindings (headline, body/advertiser, icon, media view, CTA)
@@ -85,9 +89,13 @@ fun NativeAdCard(
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getNativeId(context)
+    val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
     var currentNativeAd by remember { mutableStateOf<NativeAd?>(null) }
 
-    DisposableEffect(targetId) {
+    DisposableEffect(targetId, isAdsInitialized) {
+        if (!isAdsInitialized) {
+            return@DisposableEffect onDispose { }
+        }
         val request = NativeAdRequest.Builder(
             targetId,
             listOf(com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType.NATIVE)
@@ -97,14 +105,18 @@ fun NativeAdCard(
                 request,
                 object : NativeAdLoaderCallback {
                     override fun onNativeAdLoaded(nativeAd: NativeAd) {
-                        currentNativeAd?.destroy()
-                        currentNativeAd = nativeAd
-                        android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
+                        mainHandler.post {
+                            currentNativeAd?.destroy()
+                            currentNativeAd = nativeAd
+                            android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
+                        }
                     }
 
                     override fun onAdFailedToLoad(adError: LoadAdError) {
-                        currentNativeAd = null
-                        android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
+                        mainHandler.post {
+                            currentNativeAd = null
+                            android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
+                        }
                     }
                 }
             )
@@ -119,7 +131,8 @@ fun NativeAdCard(
         }
     }
 
-    if (currentNativeAd != null) {
+    val loadedAd = currentNativeAd
+    if (loadedAd != null) {
         if (style == NativeAdStyle.FEED) {
             Box(
                 modifier = modifier
@@ -135,11 +148,15 @@ fun NativeAdCard(
                             null,
                             false
                         ) as NativeAdView
-                        populateNativeView(currentNativeAd!!, nativeAdView)
+                        nativeAdView.tag = loadedAd
+                        populateNativeView(loadedAd, nativeAdView)
                         nativeAdView
                     },
                     update = { adView ->
-                        currentNativeAd?.let { populateNativeView(it, adView) }
+                        if (adView.tag !== loadedAd) {
+                            adView.tag = loadedAd
+                            populateNativeView(loadedAd, adView)
+                        }
                     }
                 )
             }
@@ -169,11 +186,15 @@ fun NativeAdCard(
                             null,
                             false
                         ) as NativeAdView
-                        populateNativeView(currentNativeAd!!, nativeAdView)
+                        nativeAdView.tag = loadedAd
+                        populateNativeView(loadedAd, nativeAdView)
                         nativeAdView
                     },
                     update = { adView ->
-                        currentNativeAd?.let { populateNativeView(it, adView) }
+                        if (adView.tag !== loadedAd) {
+                            adView.tag = loadedAd
+                            populateNativeView(loadedAd, adView)
+                        }
                     }
                 )
             }
@@ -222,12 +243,86 @@ fun FeedNativeAdView(
                     null,
                     false
                 ) as NativeAdView
+                nativeAdView.tag = nativeAd
                 populateNativeView(nativeAd, nativeAdView)
                 nativeAdView
             },
             update = { adView ->
-                populateNativeView(nativeAd, adView)
+                if (adView.tag !== nativeAd) {
+                    adView.tag = nativeAd
+                    populateNativeView(nativeAd, adView)
+                }
             }
+        )
+    }
+}
+
+/**
+ * In-feed sponsored Native Ad slot for LazyColumn / LazyVerticalGrid.
+ * Loads a real AdMob Native Ad per slot and renders [FeedNativeAdView] once loaded.
+ * Renders nothing while loading or if an ad fails to load (never shows a fake placeholder ad).
+ */
+@Composable
+fun FeedNativeAdItem(
+    slotIndex: Int,
+    adsMap: MutableMap<Int, NativeAd>,
+    modifier: Modifier = Modifier,
+    adUnitId: String? = null,
+    adKey: String = AdMobManager.KEY_FILE_READER_NATIVE
+) {
+    if (!AdMobManager.isAdEnabled(adKey)) return
+
+    val context = LocalContext.current
+    val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
+    var isLoading by remember(slotIndex) { mutableStateOf(false) }
+
+    LaunchedEffect(slotIndex, isAdsInitialized) {
+        if (isAdsInitialized && !adsMap.containsKey(slotIndex) && !isLoading) {
+            isLoading = true
+            val targetId = adUnitId ?: AdMobManager.getNativeId(context)
+            val request = NativeAdRequest.Builder(
+                targetId,
+                listOf(NativeAd.NativeAdType.NATIVE)
+            ).build()
+            try {
+                NativeAdLoader.load(
+                    request,
+                    object : NativeAdLoaderCallback {
+                        override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                            mainHandler.post {
+                                isLoading = false
+                                adsMap[slotIndex]?.destroy()
+                                adsMap[slotIndex] = nativeAd
+                                android.util.Log.d(
+                                    "FeedNativeAd",
+                                    "Feed Native Ad loaded for slot $slotIndex: ${nativeAd.headline}"
+                                )
+                            }
+                        }
+
+                        override fun onAdFailedToLoad(adError: LoadAdError) {
+                            mainHandler.post {
+                                isLoading = false
+                                android.util.Log.e(
+                                    "FeedNativeAd",
+                                    "Feed Native Ad failed for slot $slotIndex: ${adError.message}"
+                                )
+                            }
+                        }
+                    }
+                )
+            } catch (e: Exception) {
+                isLoading = false
+                android.util.Log.e("FeedNativeAd", "Failed to load Feed Native Ad", e)
+            }
+        }
+    }
+
+    val nativeAd = adsMap[slotIndex]
+    if (nativeAd != null) {
+        FeedNativeAdView(
+            nativeAd = nativeAd,
+            modifier = modifier
         )
     }
 }

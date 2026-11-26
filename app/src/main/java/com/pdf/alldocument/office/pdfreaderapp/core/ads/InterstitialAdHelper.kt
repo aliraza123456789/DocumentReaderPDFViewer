@@ -37,6 +37,8 @@ class InterstitialAdHelper @Inject constructor(
     private var interstitialAd: InterstitialAd? = null
     private var isAdLoading = false
     private var actionCounter = 0
+    private var readerExitCounter = 0
+    private var lastInterstitialShownTime = 0L
     var isPremiumUser = false
 
     private var onAdLoadedListener: ((InterstitialAd) -> Unit)? = null
@@ -44,6 +46,14 @@ class InterstitialAdHelper @Inject constructor(
 
     fun loadAd(context: Context, adUnitId: String? = null) {
         if (interstitialAd != null || isAdLoading || isPremiumUser) return
+        
+        try {
+            val consentManager = GoogleMobileAdsConsentManager.getInstance(context)
+            if (!consentManager.canRequestAds) {
+                Log.d(TAG, "loadAd skipped: consent not granted yet.")
+                return
+            }
+        } catch (_: Exception) {}
 
         val targetId = adUnitId ?: AdMobManager.getInterstitialId(context)
         isAdLoading = true
@@ -98,13 +108,21 @@ class InterstitialAdHelper @Inject constructor(
         activity: Activity,
         adKey: String = AdMobManager.KEY_ALL_INTERNAL_INTER,
         frequencyEveryClicks: Int = 1,
+        adUnitId: String? = null,
         onAdDismissed: () -> Unit = {}
     ) {
         val safeDismiss = {
             runOnMainThread { onAdDismissed() }
         }
 
-        if (isPremiumUser || !AdMobManager.isAdEnabled(adKey)) {
+        if (isPremiumUser || !AdMobManager.isAdEnabled(adKey) || AppOpenAdHelper.isAlreadyShowingAd) {
+            safeDismiss()
+            return
+        }
+
+        val now = System.currentTimeMillis()
+        if (now - lastInterstitialShownTime < 15000L) {
+            Log.d(TAG, "Skipping interstitial show: within 15s cooldown to prevent bad UX and policy issues.")
             safeDismiss()
             return
         }
@@ -145,7 +163,8 @@ class InterstitialAdHelper @Inject constructor(
                     runOnMainThread {
                         AdMobManager.isInterstitialShowing = true
                         AppOpenAdHelper.isAlreadyShowingAd = true
-                        analyticsManager.logAdDisplay("interstitial", AdMobManager.getInterstitialId(activity))
+                        lastInterstitialShownTime = System.currentTimeMillis()
+                        analyticsManager.logAdDisplay("interstitial", adUnitId ?: AdMobManager.getInterstitialId(activity))
                     }
                 }
             }
@@ -217,5 +236,41 @@ class InterstitialAdHelper @Inject constructor(
                 safeDismiss()
             }
         }
+    }
+
+    /**
+     * Shows an Interstitial Ad when the user exits the Document / PDF Viewer.
+     * Enforces smart frequency capping:
+     * - Only shows if user read for at least 5 seconds or on every 2nd back press.
+     * - Uses dedicated Reader Exit Ad Unit ID.
+     */
+    fun showReaderExitAd(
+        activity: Activity,
+        readingDurationMs: Long = 0L,
+        onDismiss: () -> Unit
+    ) {
+        val safeDismiss = {
+            runOnMainThread { onDismiss() }
+        }
+
+        if (isPremiumUser || !AdMobManager.isAdEnabled(AdMobManager.KEY_READER_EXIT_INTER)) {
+            safeDismiss()
+            return
+        }
+
+        readerExitCounter++
+        // If user was just quickly flashing through (< 5s) and not on 2nd cycle, skip to prevent annoyance
+        if (readingDurationMs < 5000L && readerExitCounter % 2 != 0) {
+            safeDismiss()
+            return
+        }
+
+        showAd(
+            activity = activity,
+            adKey = AdMobManager.KEY_READER_EXIT_INTER,
+            frequencyEveryClicks = 1,
+            adUnitId = AdMobManager.getReaderExitInterstitialId(activity),
+            onAdDismissed = onDismiss
+        )
     }
 }
