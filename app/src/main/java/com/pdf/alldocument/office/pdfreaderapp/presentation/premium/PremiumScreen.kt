@@ -102,7 +102,6 @@ import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.BrandPurpleDeep
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.BrandPurpleEnd
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.OnBrandPurpleContainer
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.SuccessGreen
-import kotlinx.coroutines.delay
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Currency
@@ -112,14 +111,26 @@ private data class UiPlan(
     val id: String,
     val shortTitle: String,
     val periodLabel: String,
+    val renewalAdverb: String,
     val priceText: String,
-    val originalPriceText: String?,
+    val regularPriceText: String?,
+    val introPeriodLabel: String?,
+    val isFreeTrial: Boolean,
+    val hasIntroOffer: Boolean,
     val perMonthText: String?,
     val discountPercent: Int,
     val savingsAmountText: String?,
     val badgeText: String?,
     val isBest: Boolean,
-    val product: ProductDetails?
+    val product: ProductDetails?,
+    val offerToken: String?
+)
+
+private data class BillingPeriodInfo(
+    val shortUnit: String,
+    val countLabel: String,
+    val renewalAdverb: String,
+    val isYearly: Boolean
 )
 
 private data class ProFeatureItem(
@@ -141,19 +152,10 @@ fun PremiumScreen(
     val context = LocalContext.current
     val activity = context as? Activity
 
-    var remainingSeconds by remember { mutableIntStateOf(if (isFromOnboarding) 3 else 0) }
+    var remainingSeconds by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         viewModel.interstitialAdHelper.loadAd(context)
-    }
-
-    LaunchedEffect(isFromOnboarding) {
-        if (isFromOnboarding) {
-            while (remainingSeconds > 0) {
-                delay(1000L)
-                remainingSeconds--
-            }
-        }
     }
 
     val onCloseWithAd = {
@@ -185,7 +187,9 @@ fun PremiumScreen(
     val plans = remember(products) { buildUiPlans(products) }
     var selectedPlanIndex by remember { mutableIntStateOf(2) }
     val selectedPlan = plans.getOrNull(selectedPlanIndex) ?: plans.last()
-    val maxDiscountPercent = remember(plans) { plans.maxOfOrNull { it.discountPercent } ?: 80 }
+    val maxDiscountPercent = remember(plans) { plans.maxOfOrNull { it.discountPercent } ?: 0 }
+    val hasAnyIntroOffer = remember(plans) { plans.any { it.hasIntroOffer && it.discountPercent > 0 } }
+    val hasAnyFreeTrial = remember(plans) { plans.any { it.isFreeTrial } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -195,12 +199,13 @@ fun PremiumScreen(
                     selectedPlan = selectedPlan,
                     onPurchaseClick = {
                         val product = selectedPlan.product
-                        if (product != null && activity != null) {
-                            viewModel.buyProduct(activity, product)
+                        val offerToken = selectedPlan.offerToken
+                        if (product != null && offerToken != null && activity != null) {
+                            viewModel.buyProduct(activity, product, offerToken)
                         } else {
                             Toast.makeText(
                                 context,
-                                "Connecting to Google Play Store. If testing, please ensure you use an Internal Testing build.",
+                                "Connecting to Google Play Store. Please wait a moment and try again.",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -254,7 +259,11 @@ fun PremiumScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 if (!isPro) {
-                    NewUserDiscountPill(discountPercent = maxDiscountPercent)
+                    NewUserDiscountPill(
+                        discountPercent = maxDiscountPercent,
+                        hasIntroOffer = hasAnyIntroOffer,
+                        hasFreeTrial = hasAnyFreeTrial
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                 }
 
@@ -447,7 +456,11 @@ private fun PremiumHeaderRow(
 }
 
 @Composable
-private fun NewUserDiscountPill(discountPercent: Int) {
+private fun NewUserDiscountPill(
+    discountPercent: Int,
+    hasIntroOffer: Boolean,
+    hasFreeTrial: Boolean
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "new_user_pill")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -458,6 +471,12 @@ private fun NewUserDiscountPill(discountPercent: Int) {
         ),
         label = "pill_pulse"
     )
+
+    val pillText = when {
+        hasIntroOffer && discountPercent > 0 -> "NEW USER OFFER • UP TO $discountPercent% OFF"
+        hasFreeTrial -> "FREE TRIAL AVAILABLE • CANCEL ANYTIME"
+        else -> "PRO MEMBERSHIP • AD-FREE & UNLIMITED"
+    }
 
     Surface(
         modifier = Modifier.scale(pulseScale),
@@ -477,7 +496,7 @@ private fun NewUserDiscountPill(discountPercent: Int) {
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                text = "NEW USER OFFER • UP TO $discountPercent% OFF",
+                text = pillText,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = OnBrandPurpleContainer,
@@ -720,9 +739,9 @@ private fun PlanTierCard(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (plan.originalPriceText != null) {
+                    if (plan.hasIntroOffer && plan.regularPriceText != null) {
                         Text(
-                            text = plan.originalPriceText,
+                            text = plan.regularPriceText,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textDecoration = TextDecoration.LineThrough,
@@ -743,7 +762,11 @@ private fun PlanTierCard(
                     )
 
                     Text(
-                        text = "/ ${plan.periodLabel}",
+                        text = if (plan.isFreeTrial) {
+                            plan.introPeriodLabel ?: "free trial"
+                        } else {
+                            "/ ${plan.periodLabel}"
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -816,14 +839,14 @@ private fun NewUserSavingsBreakdownCard(selectedPlan: UiPlan) {
         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
         label = "savings_breakdown"
     ) { plan ->
-        val hasDiscount = plan.discountPercent > 0
+        val hasRealOffer = (plan.hasIntroOffer && plan.discountPercent > 0) || plan.isFreeTrial
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = if (hasDiscount) SuccessGreen.copy(alpha = 0.08f) else AccentGold.copy(alpha = 0.10f),
+            color = if (hasRealOffer) SuccessGreen.copy(alpha = 0.08f) else BrandPurpleContainer.copy(alpha = 0.55f),
             border = BorderStroke(
                 1.dp,
-                if (hasDiscount) SuccessGreen.copy(alpha = 0.25f) else AccentGold.copy(alpha = 0.35f)
+                if (hasRealOffer) SuccessGreen.copy(alpha = 0.25f) else BrandPurple.copy(alpha = 0.25f)
             )
         ) {
             Column(
@@ -842,17 +865,21 @@ private fun NewUserSavingsBreakdownCard(selectedPlan: UiPlan) {
                         Icon(
                             imageVector = Icons.Default.LocalOffer,
                             contentDescription = null,
-                            tint = if (hasDiscount) SuccessGreen else Color(0xFFE65100),
+                            tint = if (hasRealOffer) SuccessGreen else BrandPurpleDeep,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = if (hasDiscount) "New User Discount Applied" else "Unlock Maximum Savings",
+                            text = when {
+                                plan.isFreeTrial -> "Free Trial Included"
+                                plan.hasIntroOffer && plan.discountPercent > 0 -> "Introductory Offer Applied"
+                                else -> "${plan.shortTitle} Plan Summary"
+                            },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = if (hasDiscount) SuccessGreen else Color(0xFFE65100)
+                            color = if (hasRealOffer) SuccessGreen else BrandPurpleDeep
                         )
                     }
-                    if (hasDiscount) {
+                    if (plan.hasIntroOffer && plan.discountPercent > 0) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
@@ -870,31 +897,55 @@ private fun NewUserSavingsBreakdownCard(selectedPlan: UiPlan) {
                     }
                 }
 
-                if (hasDiscount && plan.originalPriceText != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                when {
+                    plan.isFreeTrial && plan.regularPriceText != null -> {
                         Text(
-                            text = "Regular: ${plan.originalPriceText}",
+                            text = "${plan.introPeriodLabel ?: "Free"} trial, then ${plan.regularPriceText}/${plan.periodLabel} (${plan.renewalAdverb}).",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textDecoration = TextDecoration.LineThrough
-                        )
-                        Text(
-                            text = "You Pay: ${plan.priceText} (${plan.savingsAmountText ?: ""})",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                } else {
-                    Text(
-                        text = "Select Yearly to get up to 60–80% New User Discount & lowest monthly rate.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    plan.hasIntroOffer && plan.regularPriceText != null -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Regular: ${plan.regularPriceText}/${plan.periodLabel}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textDecoration = TextDecoration.LineThrough
+                            )
+                            Text(
+                                text = "First ${plan.introPeriodLabel ?: plan.periodLabel}: ${plan.priceText}" +
+                                    (plan.savingsAmountText?.let { " ($it)" } ?: ""),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Text(
+                            text = "Renews automatically at ${plan.regularPriceText}/${plan.periodLabel} after intro period.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    plan.product == null -> {
+                        Text(
+                            text = "Fetching live subscription pricing and terms from Google Play...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    else -> {
+                        val eqText = plan.perMonthText?.let { " ($it)" } ?: ""
+                        Text(
+                            text = "Billed ${plan.priceText} per ${plan.periodLabel}$eqText. Automatically renews ${plan.renewalAdverb} until canceled.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -917,6 +968,25 @@ private fun PremiumBottomCtaBar(
         label = "cta_shimmer_x"
     )
 
+    val isReady = selectedPlan.product != null && selectedPlan.offerToken != null
+    val ctaLabel = when {
+        !isReady -> "Loading Google Play Plans..."
+        selectedPlan.isFreeTrial -> "Start ${selectedPlan.introPeriodLabel ?: ""} Free Trial".trim()
+        selectedPlan.hasIntroOffer && selectedPlan.discountPercent > 0 ->
+            "Claim ${selectedPlan.discountPercent}% OFF • ${selectedPlan.priceText}"
+        else -> "Subscribe • ${selectedPlan.priceText} / ${selectedPlan.periodLabel}"
+    }
+
+    val renewalDisclosure = when {
+        !isReady -> "Connecting to Google Play to load exact subscription price and billing terms."
+        selectedPlan.isFreeTrial && selectedPlan.regularPriceText != null ->
+            "${selectedPlan.introPeriodLabel ?: "Free"} free trial, then ${selectedPlan.regularPriceText}/${selectedPlan.periodLabel}. Subscription automatically renews ${selectedPlan.renewalAdverb} until canceled in Google Play at least 24 hours before renewal."
+        selectedPlan.hasIntroOffer && selectedPlan.regularPriceText != null ->
+            "Pay ${selectedPlan.priceText} for the first ${selectedPlan.introPeriodLabel ?: selectedPlan.periodLabel}, then ${selectedPlan.regularPriceText}/${selectedPlan.periodLabel}. Subscription automatically renews ${selectedPlan.renewalAdverb} until canceled in Google Play at least 24 hours before renewal."
+        else ->
+            "Billed ${selectedPlan.priceText} per ${selectedPlan.periodLabel}. Subscription automatically renews ${selectedPlan.renewalAdverb} until canceled. Manage or cancel anytime in Google Play Subscriptions."
+    }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
@@ -926,44 +996,56 @@ private fun PremiumBottomCtaBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
                 onClick = onPurchaseClick,
+                enabled = isReady,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp)
+                    .height(52.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(
-                                BrandPurpleDeep,
-                                BrandPurpleEnd,
-                                BrandPurpleDeep
-                            ),
+                            colors = if (isReady) {
+                                listOf(BrandPurpleDeep, BrandPurpleEnd, BrandPurpleDeep)
+                            } else {
+                                listOf(Color.Gray.copy(alpha = 0.5f), Color.Gray.copy(alpha = 0.5f))
+                            },
                             start = Offset(shimmerX, 0f),
                             end = Offset(shimmerX + 420f, 140f)
                         )
                     ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
-                    contentColor = Color.White
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = Color.White.copy(alpha = 0.85f)
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    text = if (selectedPlan.discountPercent > 0) {
-                        "Claim ${selectedPlan.discountPercent}% OFF & Continue"
-                    } else {
-                        "Continue to PRO"
-                    },
+                    text = ctaLabel,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
             Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = renewalDisclosure,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(3.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -973,11 +1055,12 @@ private fun PremiumBottomCtaBar(
                     imageVector = Icons.Default.VerifiedUser,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(12.dp)
+                    modifier = Modifier.size(11.dp)
                 )
                 Text(
-                    text = "Cancel anytime • Secured by Google Play",
+                    text = "Subscription is optional • Close to continue free with ads",
                     style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -985,118 +1068,172 @@ private fun PremiumBottomCtaBar(
     }
 }
 
+private fun selectBestOffer(product: ProductDetails?): ProductDetails.SubscriptionOfferDetails? {
+    val offers = product?.subscriptionOfferDetails ?: return null
+    return offers.firstOrNull { it.offerId != null } ?: offers.firstOrNull()
+}
+
 private fun buildUiPlans(products: List<ProductDetails>): List<UiPlan> {
-    val weeklyProduct = products.find { it.productId == BillingManager.PRODUCT_WEEKLY }
-    val monthlyProduct = products.find { it.productId == BillingManager.PRODUCT_MONTHLY }
-    val yearlyProduct = products.find { it.productId == BillingManager.PRODUCT_YEARLY }
-
-    val weeklyPhases = weeklyProduct?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList.orEmpty()
-    val monthlyPhases = monthlyProduct?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList.orEmpty()
-    val yearlyPhases = yearlyProduct?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList.orEmpty()
-
-    val weeklyPhase = weeklyPhases.firstOrNull()
-    val monthlyPhase = monthlyPhases.firstOrNull()
-    val yearlyPhase = yearlyPhases.firstOrNull()
-
-    val weeklyOriginal = if (weeklyPhases.size > 1) weeklyPhases.last() else null
-    val weeklyDiscount = computeIntroDiscount(weeklyPhase?.priceAmountMicros, weeklyOriginal?.priceAmountMicros)
-    val weeklyPlan = UiPlan(
-        id = BillingManager.PRODUCT_WEEKLY,
-        shortTitle = "Weekly",
-        periodLabel = "week",
-        priceText = weeklyPhase?.formattedPrice ?: "$1.99",
-        originalPriceText = weeklyOriginal?.formattedPrice,
-        perMonthText = null,
-        discountPercent = weeklyDiscount,
-        savingsAmountText = if (weeklyDiscount > 0) {
-            formatLikePlayPrice(
-                diffMicros(weeklyOriginal?.priceAmountMicros, weeklyPhase?.priceAmountMicros),
-                weeklyPhase?.formattedPrice,
-                weeklyPhase?.priceCurrencyCode
-            )?.let { "Save $it" }
-        } else null,
-        badgeText = if (weeklyDiscount > 0) "-$weeklyDiscount%" else null,
-        isBest = false,
-        product = weeklyProduct
+    return listOf(
+        buildSinglePlan(
+            product = products.find { it.productId == BillingManager.PRODUCT_WEEKLY },
+            id = BillingManager.PRODUCT_WEEKLY,
+            shortTitle = "Weekly",
+            fallbackPeriod = BillingPeriodInfo("week", "1 week", "weekly", isYearly = false),
+            defaultBadge = null,
+            isBest = false
+        ),
+        buildSinglePlan(
+            product = products.find { it.productId == BillingManager.PRODUCT_MONTHLY },
+            id = BillingManager.PRODUCT_MONTHLY,
+            shortTitle = "Monthly",
+            fallbackPeriod = BillingPeriodInfo("month", "1 month", "monthly", isYearly = false),
+            defaultBadge = "POPULAR",
+            isBest = false
+        ),
+        buildSinglePlan(
+            product = products.find { it.productId == BillingManager.PRODUCT_YEARLY },
+            id = BillingManager.PRODUCT_YEARLY,
+            shortTitle = "Yearly",
+            fallbackPeriod = BillingPeriodInfo("year", "1 year", "yearly", isYearly = true),
+            defaultBadge = "BEST VALUE",
+            isBest = true
+        )
     )
+}
 
-    val monthlyOriginal = if (monthlyPhases.size > 1) monthlyPhases.last() else null
-    val monthlyIntroDiscount = computeIntroDiscount(monthlyPhase?.priceAmountMicros, monthlyOriginal?.priceAmountMicros)
-    val monthlyPlan = UiPlan(
-        id = BillingManager.PRODUCT_MONTHLY,
-        shortTitle = "Monthly",
-        periodLabel = "month",
-        priceText = monthlyPhase?.formattedPrice ?: "$4.99",
-        originalPriceText = monthlyOriginal?.formattedPrice,
-        perMonthText = null,
-        discountPercent = monthlyIntroDiscount,
-        savingsAmountText = if (monthlyIntroDiscount > 0) {
-            formatLikePlayPrice(
-                diffMicros(monthlyOriginal?.priceAmountMicros, monthlyPhase?.priceAmountMicros),
-                monthlyPhase?.formattedPrice,
-                monthlyPhase?.priceCurrencyCode
-            )?.let { "Save $it" }
-        } else null,
-        badgeText = if (monthlyIntroDiscount > 0) "-$monthlyIntroDiscount%" else "POPULAR",
-        isBest = false,
-        product = monthlyProduct
+private fun buildSinglePlan(
+    product: ProductDetails?,
+    id: String,
+    shortTitle: String,
+    fallbackPeriod: BillingPeriodInfo,
+    defaultBadge: String?,
+    isBest: Boolean
+): UiPlan {
+    val offer = selectBestOffer(product)
+    val phases = offer?.pricingPhases?.pricingPhaseList.orEmpty()
+    val firstPhase = phases.firstOrNull()
+    val regularPhase = phases.lastOrNull()
+
+    if (product == null || offer == null || firstPhase == null || regularPhase == null) {
+        return UiPlan(
+            id = id,
+            shortTitle = shortTitle,
+            periodLabel = fallbackPeriod.shortUnit,
+            renewalAdverb = fallbackPeriod.renewalAdverb,
+            priceText = "—",
+            regularPriceText = null,
+            introPeriodLabel = null,
+            isFreeTrial = false,
+            hasIntroOffer = false,
+            perMonthText = null,
+            discountPercent = 0,
+            savingsAmountText = null,
+            badgeText = defaultBadge,
+            isBest = isBest,
+            product = null,
+            offerToken = null
+        )
+    }
+
+    // Always use Play Store's actual recurring billingPeriod so UI matches the Google Play cart
+    val recurringPeriodInfo = parseBillingPeriod(regularPhase.billingPeriod) ?: fallbackPeriod
+    val introPeriodInfo = parseBillingPeriod(firstPhase.billingPeriod, firstPhase.billingCycleCount)
+    val hasMultiplePhases = phases.size > 1
+    val isFreeTrial = hasMultiplePhases && firstPhase.priceAmountMicros == 0L
+    val hasIntroOffer = hasMultiplePhases &&
+        !isFreeTrial &&
+        firstPhase.priceAmountMicros < regularPhase.priceAmountMicros
+
+    val discountPercent = if (hasIntroOffer) {
+        computeIntroDiscount(firstPhase.priceAmountMicros, regularPhase.priceAmountMicros)
+    } else {
+        0
+    }
+
+    val savingsAmountText = if (hasIntroOffer && discountPercent > 0) {
+        formatLikePlayPrice(
+            diffMicros(regularPhase.priceAmountMicros, firstPhase.priceAmountMicros),
+            firstPhase.formattedPrice,
+            firstPhase.priceCurrencyCode
+        )?.let { "Save $it" }
+    } else {
+        null
+    }
+
+    val perMonthText = if (recurringPeriodInfo.isYearly && !isFreeTrial) {
+        formatLikePlayPrice(
+            regularPhase.priceAmountMicros / 12L,
+            regularPhase.formattedPrice,
+            regularPhase.priceCurrencyCode
+        )?.let { "$it / mo" }
+    } else if (isFreeTrial) {
+        "Then ${regularPhase.formattedPrice}/${recurringPeriodInfo.shortUnit}"
+    } else {
+        null
+    }
+
+    val badgeText = when {
+        isFreeTrial -> "${introPeriodInfo?.countLabel?.uppercase() ?: "FREE"} TRIAL"
+        hasIntroOffer && discountPercent > 0 -> "SAVE $discountPercent%"
+        else -> defaultBadge
+    }
+
+    return UiPlan(
+        id = id,
+        shortTitle = shortTitle,
+        periodLabel = recurringPeriodInfo.shortUnit,
+        renewalAdverb = recurringPeriodInfo.renewalAdverb,
+        priceText = if (isFreeTrial) "Free" else firstPhase.formattedPrice,
+        regularPriceText = if (hasMultiplePhases) regularPhase.formattedPrice else null,
+        introPeriodLabel = if (hasMultiplePhases) introPeriodInfo?.countLabel else null,
+        isFreeTrial = isFreeTrial,
+        hasIntroOffer = hasIntroOffer,
+        perMonthText = perMonthText,
+        discountPercent = discountPercent,
+        savingsAmountText = savingsAmountText,
+        badgeText = badgeText,
+        isBest = isBest,
+        product = product,
+        offerToken = offer.offerToken
     )
+}
 
-    val yearlyRegularPhase = if (yearlyPhases.size > 1) yearlyPhases.last() else null
-    val yearlyCurrentMicros = yearlyPhase?.priceAmountMicros
-    val yearlyCurrency = yearlyPhase?.priceCurrencyCode
-    val yearlySampleFormatted = yearlyPhase?.formattedPrice
+private fun parseBillingPeriod(isoPeriod: String?, cycleCount: Int = 1): BillingPeriodInfo? {
+    if (isoPeriod.isNullOrBlank()) return null
+    val match = Regex("^P(\\d+)([DWMY])$", RegexOption.IGNORE_CASE).matchEntire(isoPeriod.trim())
+        ?: return null
+    val baseCount = match.groupValues[1].toIntOrNull() ?: return null
+    val totalCount = baseCount * cycleCount.coerceAtLeast(1)
+    val unit = match.groupValues[2].uppercase()
 
-    val weeklyAnnualMicros = weeklyPhases.lastOrNull()?.priceAmountMicros?.times(52L)
-    val monthlyAnnualMicros = monthlyPhases.lastOrNull()?.priceAmountMicros?.times(12L)
-    val referenceAnnualMicros = listOfNotNull(
-        yearlyRegularPhase?.priceAmountMicros,
-        weeklyAnnualMicros,
-        monthlyAnnualMicros
-    ).maxOrNull()
-
-    val computedYearlyDiscount = if (yearlyCurrentMicros != null && referenceAnnualMicros != null && referenceAnnualMicros > yearlyCurrentMicros) {
-        (((referenceAnnualMicros - yearlyCurrentMicros).toDouble() / referenceAnnualMicros.toDouble()) * 100.0)
-            .roundToInt()
-            .coerceIn(1, 95)
-    } else {
-        80
+    return when (unit) {
+        "D" -> BillingPeriodInfo(
+            shortUnit = if (totalCount == 1) "day" else "$totalCount days",
+            countLabel = if (totalCount == 1) "1 day" else "$totalCount days",
+            renewalAdverb = if (totalCount == 1) "daily" else "every $totalCount days",
+            isYearly = false
+        )
+        "W" -> BillingPeriodInfo(
+            shortUnit = if (totalCount == 1) "week" else "$totalCount weeks",
+            countLabel = if (totalCount == 1) "1 week" else "$totalCount weeks",
+            renewalAdverb = if (totalCount == 1) "weekly" else "every $totalCount weeks",
+            isYearly = false
+        )
+        "M" -> BillingPeriodInfo(
+            shortUnit = if (totalCount == 1) "month" else "$totalCount months",
+            countLabel = if (totalCount == 1) "1 month" else "$totalCount months",
+            renewalAdverb = if (totalCount == 1) "monthly" else "every $totalCount months",
+            isYearly = false
+        )
+        "Y" -> BillingPeriodInfo(
+            shortUnit = if (totalCount == 1) "year" else "$totalCount years",
+            countLabel = if (totalCount == 1) "1 year" else "$totalCount years",
+            renewalAdverb = if (totalCount == 1) "yearly" else "every $totalCount years",
+            isYearly = totalCount == 1
+        )
+        else -> null
     }
-
-    val yearlyOriginalText = when {
-        yearlyRegularPhase != null -> yearlyRegularPhase.formattedPrice
-        referenceAnnualMicros != null -> formatLikePlayPrice(referenceAnnualMicros, yearlySampleFormatted, yearlyCurrency)
-        else -> "$99.99"
-    }
-
-    val yearlyPerMonthText = if (yearlyCurrentMicros != null) {
-        formatLikePlayPrice(yearlyCurrentMicros / 12L, yearlySampleFormatted, yearlyCurrency)?.let { "$it / mo" }
-    } else {
-        "$1.67 / mo"
-    }
-
-    val yearlySavingsText = if (yearlyCurrentMicros != null && referenceAnnualMicros != null && referenceAnnualMicros > yearlyCurrentMicros) {
-        formatLikePlayPrice(referenceAnnualMicros - yearlyCurrentMicros, yearlySampleFormatted, yearlyCurrency)
-            ?.let { "Save $it" }
-    } else {
-        "Save 80%"
-    }
-
-    val yearlyPlan = UiPlan(
-        id = BillingManager.PRODUCT_YEARLY,
-        shortTitle = "Yearly",
-        periodLabel = "year",
-        priceText = yearlySampleFormatted ?: "$19.99",
-        originalPriceText = yearlyOriginalText,
-        perMonthText = yearlyPerMonthText,
-        discountPercent = computedYearlyDiscount,
-        savingsAmountText = yearlySavingsText,
-        badgeText = "SAVE $computedYearlyDiscount%",
-        isBest = true,
-        product = yearlyProduct
-    )
-
-    return listOf(weeklyPlan, monthlyPlan, yearlyPlan)
 }
 
 private fun computeIntroDiscount(currentMicros: Long?, regularMicros: Long?): Int {

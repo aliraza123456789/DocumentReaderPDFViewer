@@ -70,6 +70,13 @@ fun OfficeViewerScreen(
 
     BackHandler(onBack = handleBack)
 
+    LaunchedEffect(Unit) {
+        viewModel.interstitialAdHelper.loadAd(
+            context,
+            com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
+        )
+    }
+
     LaunchedEffect(filePath) {
         viewModel.recordOpened(filePath)
         // Auto-launch the high-performance offline engine

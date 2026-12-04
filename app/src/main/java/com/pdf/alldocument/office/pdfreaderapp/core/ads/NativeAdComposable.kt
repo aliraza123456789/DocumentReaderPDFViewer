@@ -42,6 +42,8 @@ fun BannerAdView(
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getBannerId(context)
+    val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
+    if (!isAdsInitialized) return
 
     AndroidView(
         modifier = modifier.fillMaxWidth(),
@@ -75,6 +77,37 @@ enum class NativeAdStyle {
 private val mainHandler = Handler(Looper.getMainLooper())
 
 /**
+ * Lightweight cache for unshown [NativeAd] instances so ads that finish loading
+ * after a screen is left (or before rendering) are reused instead of wasted.
+ */
+private object NativeAdCache {
+    private const val MAX_AGE_MS = 45 * 60 * 1000L
+
+    private data class CachedEntry(val ad: NativeAd, val loadedAtMs: Long)
+
+    private val entries = mutableMapOf<String, CachedEntry>()
+
+    @Synchronized
+    fun take(adUnitId: String): NativeAd? {
+        val entry = entries.remove(adUnitId) ?: return null
+        return if (System.currentTimeMillis() - entry.loadedAtMs < MAX_AGE_MS) {
+            entry.ad
+        } else {
+            mainHandler.post { entry.ad.destroy() }
+            null
+        }
+    }
+
+    @Synchronized
+    fun put(adUnitId: String, ad: NativeAd) {
+        val old = entries.put(adUnitId, CachedEntry(ad, System.currentTimeMillis()))
+        if (old != null && old.ad !== ad) {
+            mainHandler.post { old.ad.destroy() }
+        }
+    }
+}
+
+/**
  * Professional Native Ad Composable supporting Medium, Small, Feed & Horizontal Media styles,
  * with proper asset view bindings (headline, body/advertiser, icon, media view, CTA)
  * ensuring 100% compliant AdMob impressions and clicks using GMA Next-Gen SDK.
@@ -92,44 +125,71 @@ fun NativeAdCard(
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getNativeId(context)
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
-    var currentNativeAd by remember { mutableStateOf<NativeAd?>(null) }
+    var currentNativeAd by remember(targetId) { mutableStateOf<NativeAd?>(null) }
+    val hasBeenBound = remember(targetId) { mutableStateOf(false) }
 
     DisposableEffect(targetId, isAdsInitialized) {
-        if (!isAdsInitialized) {
-            return@DisposableEffect onDispose { }
+        var isDisposed = false
+        val cached = NativeAdCache.take(targetId)
+        val canRequest = try {
+            GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
+        } catch (_: Exception) {
+            true
         }
-        val request = NativeAdRequest.Builder(
-            targetId,
-            listOf(com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType.NATIVE)
-        ).build()
-        try {
-            NativeAdLoader.load(
-                request,
-                object : NativeAdLoaderCallback {
-                    override fun onNativeAdLoaded(nativeAd: NativeAd) {
-                        mainHandler.post {
-                            currentNativeAd?.destroy()
-                            currentNativeAd = nativeAd
-                            android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
-                        }
-                    }
 
-                    override fun onAdFailedToLoad(adError: LoadAdError) {
-                        mainHandler.post {
-                            currentNativeAd = null
-                            android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
+        if (cached != null) {
+            hasBeenBound.value = false
+            currentNativeAd = cached
+        } else if (isAdsInitialized && canRequest) {
+            val request = NativeAdRequest.Builder(
+                targetId,
+                listOf(com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType.NATIVE)
+            ).build()
+            try {
+                NativeAdLoader.load(
+                    request,
+                    object : NativeAdLoaderCallback {
+                        override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                            mainHandler.post {
+                                if (isDisposed) {
+                                    // Save unshown ad for next screen instead of wasting the matched request
+                                    NativeAdCache.put(targetId, nativeAd)
+                                    return@post
+                                }
+                                currentNativeAd?.destroy()
+                                hasBeenBound.value = false
+                                currentNativeAd = nativeAd
+                                android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
+                            }
+                        }
+
+                        override fun onAdFailedToLoad(adError: LoadAdError) {
+                            mainHandler.post {
+                                if (!isDisposed) {
+                                    currentNativeAd = null
+                                }
+                                android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
+                            }
                         }
                     }
-                }
-            )
-        } catch (e: Exception) {
-            currentNativeAd = null
-            android.util.Log.e("NativeAdCard", "Failed to load NativeAd", e)
+                )
+            } catch (e: Exception) {
+                currentNativeAd = null
+                android.util.Log.e("NativeAdCard", "Failed to load NativeAd", e)
+            }
         }
 
         onDispose {
-            currentNativeAd?.destroy()
+            isDisposed = true
+            val ad = currentNativeAd
             currentNativeAd = null
+            if (ad != null) {
+                if (hasBeenBound.value) {
+                    ad.destroy()
+                } else {
+                    NativeAdCache.put(targetId, ad)
+                }
+            }
         }
     }
 
@@ -151,12 +211,14 @@ fun NativeAdCard(
                             false
                         ) as NativeAdView
                         nativeAdView.tag = loadedAd
+                        hasBeenBound.value = true
                         populateNativeView(loadedAd, nativeAdView)
                         nativeAdView
                     },
                     update = { adView ->
                         if (adView.tag !== loadedAd) {
                             adView.tag = loadedAd
+                            hasBeenBound.value = true
                             populateNativeView(loadedAd, adView)
                         }
                     }
@@ -189,12 +251,14 @@ fun NativeAdCard(
                             false
                         ) as NativeAdView
                         nativeAdView.tag = loadedAd
+                        hasBeenBound.value = true
                         populateNativeView(loadedAd, nativeAdView)
                         nativeAdView
                     },
                     update = { adView ->
                         if (adView.tag !== loadedAd) {
                             adView.tag = loadedAd
+                            hasBeenBound.value = true
                             populateNativeView(loadedAd, adView)
                         }
                     }

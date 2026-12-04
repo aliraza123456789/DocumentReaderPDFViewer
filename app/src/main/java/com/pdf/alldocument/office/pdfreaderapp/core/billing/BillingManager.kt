@@ -33,9 +33,10 @@ class BillingManager @Inject constructor(
         .build()
 
     companion object {
-        const val PRODUCT_WEEKLY = "weekly_sub"
-        const val PRODUCT_MONTHLY = "monthly_sub"
-        const val PRODUCT_YEARLY = "yearly_sub"
+        // Update these IDs if you create new Subscription Product IDs in Google Play Console
+        const val PRODUCT_WEEKLY = "pro_weekly"
+        const val PRODUCT_MONTHLY = "pro_monthly"
+        const val PRODUCT_YEARLY = "pro_yearly"
     }
 
     fun setFakePremium(isPremium: Boolean = true) {
@@ -60,6 +61,15 @@ class BillingManager @Inject constructor(
                 // Retry connection logic
             }
         })
+    }
+
+    fun ensureProductsLoaded() {
+        if (_productDetailsList.value.isNotEmpty()) return
+        if (billingClient.isReady) {
+            queryProducts()
+        } else {
+            startConnection()
+        }
     }
 
     private fun queryProducts() {
@@ -139,8 +149,19 @@ class BillingManager @Inject constructor(
         }
     }
 
-    fun launchPurchaseFlow(activity: Activity, productDetails: ProductDetails) {
-        val pricingPhase = productDetails.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()
+    fun launchPurchaseFlow(
+        activity: Activity,
+        productDetails: ProductDetails,
+        offerToken: String? = null
+    ) {
+        val selectedOffer = if (offerToken != null) {
+            productDetails.subscriptionOfferDetails?.firstOrNull { it.offerToken == offerToken }
+        } else {
+            productDetails.subscriptionOfferDetails?.firstOrNull { it.offerId != null }
+                ?: productDetails.subscriptionOfferDetails?.firstOrNull()
+        } ?: return
+
+        val pricingPhase = selectedOffer.pricingPhases.pricingPhaseList.firstOrNull()
         val priceMicros = pricingPhase?.priceAmountMicros ?: 0L
         val currencyCode = pricingPhase?.priceCurrencyCode ?: "USD"
         analyticsManager.logBeginCheckout(
@@ -149,11 +170,11 @@ class BillingManager @Inject constructor(
             currencyCode = currencyCode
         )
 
-        val offerToken = productDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken ?: return
+        val resolvedOfferToken = selectedOffer.offerToken
         val productDetailsParamsList = listOf(
             BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(productDetails)
-                .setOfferToken(offerToken)
+                .setOfferToken(resolvedOfferToken)
                 .build()
         )
 

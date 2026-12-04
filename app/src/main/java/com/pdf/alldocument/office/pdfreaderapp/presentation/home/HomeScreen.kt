@@ -100,25 +100,29 @@ fun HomeScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is HomeEffect.NavigateToPdfViewer -> {
-                    onNavigateToPdfViewer(effect.document)
                     val adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_PDF_INTERNAL_INTER
                     if (activity != null) {
                         viewModel.interstitialAdHelper.showAd(
                             activity = activity,
                             adKey = adKey,
-                            frequencyEveryClicks = 2
+                            frequencyEveryClicks = 2,
+                            onAdDismissed = { onNavigateToPdfViewer(effect.document) }
                         )
+                    } else {
+                        onNavigateToPdfViewer(effect.document)
                     }
                 }
                 is HomeEffect.NavigateToOfficeViewer -> {
-                    onNavigateToOfficeViewer(effect.document)
                     val adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_ALL_INTERNAL_INTER
                     if (activity != null) {
                         viewModel.interstitialAdHelper.showAd(
                             activity = activity,
                             adKey = adKey,
-                            frequencyEveryClicks = 2
+                            frequencyEveryClicks = 2,
+                            onAdDismissed = { onNavigateToOfficeViewer(effect.document) }
                         )
+                    } else {
+                        onNavigateToOfficeViewer(effect.document)
                     }
                 }
                 is HomeEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)

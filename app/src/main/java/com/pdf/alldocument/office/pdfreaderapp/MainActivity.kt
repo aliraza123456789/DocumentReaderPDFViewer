@@ -58,6 +58,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 
+    @Inject
+    lateinit var appOpenAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.AppOpenAdHelper
+
     private val pendingExternalPdf = kotlinx.coroutines.flow.MutableStateFlow<com.pdf.alldocument.office.pdfreaderapp.core.util.UriUtils.ParsedFileInfo?>(null)
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -138,6 +141,9 @@ class MainActivity : ComponentActivity() {
                             currentRoute?.contains("Home") == true
 
                     if (isMainScreen) {
+                        // Preload App Open ad once the user reaches Home (after SDK init & UMP consent)
+                        appOpenAdHelper.loadAd(this@MainActivity)
+
                         if (!hasRequestedPermissionOnMainScreen) {
                             hasRequestedPermissionOnMainScreen = true
                             requestAppPermissions { permissions ->

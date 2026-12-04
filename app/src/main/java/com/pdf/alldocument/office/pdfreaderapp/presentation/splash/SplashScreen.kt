@@ -56,10 +56,12 @@ fun SplashScreen(
 
     // Initialize and preload Interstitial ad early during splash animation
     LaunchedEffect(Unit) {
-        viewModel.adMobManager.initialize(context)
-        viewModel.interstitialAdHelper.loadAd(context)
+        viewModel.adMobManager.initialize(context) {
+            viewModel.interstitialAdHelper.loadAd(context)
+        }
         if (activity != null) {
             viewModel.consentManager.gatherConsent(activity) { _ ->
+                viewModel.interstitialAdHelper.loadAd(context)
                 viewModel.onConsentGathered()
             }
         } else {
@@ -90,7 +92,7 @@ fun SplashScreen(
                 viewModel.interstitialAdHelper.showSplashAd(
                     activity = activity,
                     adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_SPLASH_INTER,
-                    maxWaitMs = 2500L,
+                    maxWaitMs = 3500L,
                     onDismiss = onNavigate
                 )
             } else {

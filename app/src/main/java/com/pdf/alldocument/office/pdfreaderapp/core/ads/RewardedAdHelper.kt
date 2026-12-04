@@ -89,11 +89,12 @@ class RewardedAdHelper @Inject constructor(
     fun showRewardedAd(
         activity: Activity,
         onRewardEarned: () -> Unit,
-        onAdUnavailable: () -> Unit
+        onAdUnavailable: () -> Unit,
+        onAdDismissedWithoutReward: () -> Unit = {}
     ) {
         val currentAd = rewardedAd
         if (currentAd != null) {
-            presentAd(activity, currentAd, onRewardEarned)
+            presentAd(activity, currentAd, onRewardEarned, onAdUnavailable, onAdDismissedWithoutReward)
             return
         }
 
@@ -103,7 +104,7 @@ class RewardedAdHelper @Inject constructor(
             onLoaded = {
                 val loadedAd = rewardedAd
                 if (loadedAd != null && !activity.isFinishing && !activity.isDestroyed) {
-                    presentAd(activity, loadedAd, onRewardEarned)
+                    presentAd(activity, loadedAd, onRewardEarned, onAdUnavailable, onAdDismissedWithoutReward)
                 } else {
                     onAdUnavailable()
                 }
@@ -117,19 +118,32 @@ class RewardedAdHelper @Inject constructor(
     private fun presentAd(
         activity: Activity,
         ad: RewardedAd,
-        onRewardEarned: () -> Unit
+        onRewardEarned: () -> Unit,
+        onAdUnavailable: () -> Unit,
+        onAdDismissedWithoutReward: () -> Unit
     ) {
         var rewardGranted = false
         AdMobManager.isInterstitialShowing = true
+        AppOpenAdHelper.isAlreadyShowingAd = true
 
         ad.adEventCallback = object : RewardedAdEventCallback {
+            override fun onAdShowedFullScreenContent() {
+                runOnMainThread {
+                    AdMobManager.isInterstitialShowing = true
+                    AppOpenAdHelper.isAlreadyShowingAd = true
+                }
+            }
+
             override fun onAdDismissedFullScreenContent() {
                 runOnMainThread {
                     AdMobManager.isInterstitialShowing = false
+                    AppOpenAdHelper.isAlreadyShowingAd = false
+                    AppOpenAdHelper.lastInterstitialDismissedTime = System.currentTimeMillis()
                     rewardedAd = null
-                    loadAd(activity)
                     if (rewardGranted) {
                         onRewardEarned()
+                    } else {
+                        onAdDismissedWithoutReward()
                     }
                 }
             }
@@ -137,8 +151,11 @@ class RewardedAdHelper @Inject constructor(
             override fun onAdFailedToShowFullScreenContent(fullScreenContentError: FullScreenContentError) {
                 runOnMainThread {
                     AdMobManager.isInterstitialShowing = false
+                    AppOpenAdHelper.isAlreadyShowingAd = false
+                    AppOpenAdHelper.lastInterstitialDismissedTime = System.currentTimeMillis()
                     rewardedAd = null
                     Log.e(TAG, "RewardedAd failed to show: ${fullScreenContentError.message}")
+                    onAdUnavailable()
                 }
             }
         }

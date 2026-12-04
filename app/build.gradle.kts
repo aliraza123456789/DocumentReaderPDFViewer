@@ -18,8 +18,8 @@ android {
         applicationId = "com.pdf.alldocument.office.pdfreaderapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "6.0.14"
+        versionCode = 18
+        versionName = "6.0.18"
 
         val props = Properties().apply {
             val f = rootProject.file("local.properties")
@@ -44,16 +44,16 @@ android {
                 debugSymbolLevel = "FULL"
             }
             resValue("string", "app_Id", "\"ca-app-pub-3568615442442876~9923059144\"")
-            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/4036546290\"")
-            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/8170911620\"")
-            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/1303230881\"")
+            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/9943945683\"")
+            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/8004178052\"")
+            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/6634935267\"")
             resValue("string", "appopen_Id", "\"ca-app-pub-3568615442442876/5127464821\"")
-            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/5488907962\"")
-            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3568615442442876/9727856678\"")
-            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3568615442442876/6011652148\"")
-            resValue("string", "tools_native_id", "\"ca-app-pub-3568615442442876/8607005835\"")
-            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3568615442442876/1131181357\"")
-            resValue("string", "rewarded_id", "\"ca-app-pub-3568615442442876/5488907962\"")
+            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/3817200230\"")
+            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3568615442442876/3817200230\"")
+            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3568615442442876/7639673988\"")
+            resValue("string", "tools_native_id", "\"ca-app-pub-3568615442442876/6934638963\"")
+            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3568615442442876/9882693949\"")
+            resValue("string", "rewarded_id", "\"ca-app-pub-3568615442442876/5677076818\"")
         }
         debug {
             isMinifyEnabled = false

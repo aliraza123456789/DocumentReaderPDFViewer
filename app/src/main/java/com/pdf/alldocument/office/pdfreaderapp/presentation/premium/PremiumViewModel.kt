@@ -29,6 +29,7 @@ class PremiumViewModel @Inject constructor(
 
     init {
         analyticsManager.logPaywallViewed("premium_screen")
+        billingManager.ensureProductsLoaded()
     }
 
     val purchaseState: StateFlow<PurchaseState> = billingManager.purchaseState
@@ -43,8 +44,8 @@ class PremiumViewModel @Inject constructor(
     private val _restoreMessage = MutableSharedFlow<String>()
     val restoreMessage: SharedFlow<String> = _restoreMessage.asSharedFlow()
 
-    fun buyProduct(activity: Activity, productDetails: ProductDetails) {
-        billingManager.launchPurchaseFlow(activity, productDetails)
+    fun buyProduct(activity: Activity, productDetails: ProductDetails, offerToken: String? = null) {
+        billingManager.launchPurchaseFlow(activity, productDetails, offerToken)
     }
 
     fun restorePurchases() {

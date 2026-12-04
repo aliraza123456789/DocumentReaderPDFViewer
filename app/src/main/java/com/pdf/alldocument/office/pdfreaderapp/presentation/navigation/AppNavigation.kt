@@ -105,11 +105,6 @@ fun AppNavigation(
     val rewardedAdHelper = remember(entryPoint) { entryPoint.rewardedAdHelper() }
     val purchaseState by billingManager.purchaseState.collectAsState()
     val isPro = purchaseState is PurchaseState.Subscribed
-    LaunchedEffect(isPro) {
-        if (!isPro) {
-            rewardedAdHelper.loadAd(context)
-        }
-    }
     val invoicesTabSeen by prefsManager.invoicesTabSeenFlow.collectAsState(initial = true)
     val cvMakerTabSeen by prefsManager.cvMakerTabSeenFlow.collectAsState(initial = true)
     val navScope = rememberCoroutineScope()
@@ -325,6 +320,13 @@ fun AppNavigation(
                     initialType = route.initialType,
                     onNavigateBack = { navController.popBackStack() },
                     onDocumentClick = { doc ->
+                        val openDoc = {
+                            if (doc.extension.equals("pdf", ignoreCase = true)) {
+                                navController.navigate(Screen.PdfViewer(filePath = doc.path, title = doc.name))
+                            } else {
+                                openOfficeDoc(doc)
+                            }
+                        }
                         val act = context as? android.app.Activity
                         if (act != null && interstitialAdHelper != null) {
                             val adKey = if (doc.extension.equals("pdf", ignoreCase = true)) {
@@ -335,13 +337,11 @@ fun AppNavigation(
                             interstitialAdHelper.showAd(
                                 activity = act,
                                 adKey = adKey,
-                                frequencyEveryClicks = 2
+                                frequencyEveryClicks = 2,
+                                onAdDismissed = openDoc
                             )
-                        }
-                        if (doc.extension.equals("pdf", ignoreCase = true)) {
-                            navController.navigate(Screen.PdfViewer(filePath = doc.path, title = doc.name))
                         } else {
-                            openOfficeDoc(doc)
+                            openDoc()
                         }
                     }
                 )
@@ -565,6 +565,7 @@ fun AppNavigation(
             composable<Screen.InvoiceHome> {
                 LaunchedEffect(Unit) {
                     if (!invoicesTabSeen) prefsManager.setInvoicesTabSeen(true)
+                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 InvoiceHomeScreen(
                     isPro = isPro,
@@ -654,6 +655,7 @@ fun AppNavigation(
                 val previewVm: PreviewViewModel = hiltViewModel()
                 LaunchedEffect(route.documentId) {
                     if (route.documentId > 0L) previewVm.load(route.documentId)
+                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 val previewState by previewVm.uiState.collectAsState()
                 TemplatePickerScreen(
@@ -693,6 +695,7 @@ fun AppNavigation(
             composable<Screen.CvMaker> {
                 LaunchedEffect(Unit) {
                     if (!cvMakerTabSeen) prefsManager.setCvMakerTabSeen(true)
+                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 CvMakerEntryScreen(
                     isPro = isPro,

@@ -46,19 +46,17 @@ class AppOpenAdHelper @Inject constructor(
     private var isAdRequested = false
     private var currentActivity: Activity? = null
     private var loadTime: Long = 0
+    private var pendingShowTimestamp: Long = 0L
     var isShowingAd = false
     var isPremiumUser = false
 
     fun init(application: Application) {
         application.registerActivityLifecycleCallbacks(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
-        // First time request is sent right from AppOpenAdHelper on startup
-        loadAd(application)
     }
 
     override fun onStart(owner: LifecycleOwner) {
         super.onStart(owner)
-        val activity = currentActivity ?: return
 
         // Respect Remote Config switch, Premium status, and Interstitial state
         if (isPremiumUser || !AdMobManager.isAdEnabled(AdMobManager.KEY_APP_OPEN)) {
@@ -72,12 +70,35 @@ class AppOpenAdHelper @Inject constructor(
             return
         }
 
-        currentActivity?.let {
-            showAdIfAvailable(it)
+        val activity = currentActivity
+        if (activity != null) {
+            pendingShowTimestamp = 0L
+            showAdIfAvailable(activity)
+        } else {
+            // ProcessLifecycleOwner.onStart may fire just before onActivityStarted; retry once activity attaches.
+            pendingShowTimestamp = System.currentTimeMillis()
         }
     }
 
     fun loadAd(context: android.content.Context) {
+        if (appOpenAd != null && !wasLoadTimeLessThan4HoursAgo()) {
+            appOpenAd = null
+            isAdRequested = false
+        }
+
+        if (!AdMobManager.isInitializedFlow.value) {
+            Log.d(TAG, "loadAd skipped: MobileAds SDK not initialized yet.")
+            return
+        }
+
+        try {
+            val consentManager = GoogleMobileAdsConsentManager.getInstance(context)
+            if (!consentManager.canRequestAds) {
+                Log.d(TAG, "loadAd skipped: consent not granted yet.")
+                return
+            }
+        } catch (_: Exception) {}
+
         // Enforce rule: second request must NEVER be sent until the loaded ad is actually shown.
         if (isAdLoading || (isAdRequested && appOpenAd != null) || isPremiumUser || !AdMobManager.isAdEnabled(AdMobManager.KEY_APP_OPEN)) {
             Log.d(TAG, "loadAd skipped: isAdLoading=$isAdLoading, isAdRequested=$isAdRequested, hasAd=${appOpenAd != null}")
@@ -129,7 +150,11 @@ class AppOpenAdHelper @Inject constructor(
     }
 
     fun isAdAvailable(): Boolean {
-        return appOpenAd != null && wasLoadTimeLessThan4HoursAgo()
+        if (appOpenAd != null && !wasLoadTimeLessThan4HoursAgo()) {
+            appOpenAd = null
+            isAdRequested = false
+        }
+        return appOpenAd != null
     }
 
     fun showAdIfAvailable(activity: Activity, onDismiss: () -> Unit = {}) {
@@ -171,6 +196,7 @@ class AppOpenAdHelper @Inject constructor(
                         isShowingAd = false
                         isAlreadyShowingAd = false
                         isAdRequested = false
+                        loadAd(activity)
                         safeDismiss()
                     }
                 }
@@ -195,6 +221,16 @@ class AppOpenAdHelper @Inject constructor(
     override fun onActivityStarted(activity: Activity) {
         if (!isShowingAd && !AdMobManager.isInterstitialShowing) {
             currentActivity = activity
+        }
+        if (pendingShowTimestamp != 0L) {
+            val isFresh = System.currentTimeMillis() - pendingShowTimestamp < 1500L
+            pendingShowTimestamp = 0L
+            if (isFresh && !isPremiumUser && AdMobManager.isAdEnabled(AdMobManager.KEY_APP_OPEN) &&
+                !AdMobManager.isInterstitialShowing && !isAlreadyShowingAd &&
+                (System.currentTimeMillis() - lastInterstitialDismissedTime >= 3000L)
+            ) {
+                showAdIfAvailable(activity)
+            }
         }
     }
     override fun onActivityResumed(activity: Activity) {
