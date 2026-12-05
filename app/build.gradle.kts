@@ -18,8 +18,8 @@ android {
         applicationId = "com.pdf.alldocument.office.pdfreaderapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "6.0.18"
+        versionCode = 20
+        versionName = "6.0.20"
 
         val props = Properties().apply {
             val f = rootProject.file("local.properties")
