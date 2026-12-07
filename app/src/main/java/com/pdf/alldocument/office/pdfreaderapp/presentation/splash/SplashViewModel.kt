@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 sealed interface SplashNavigationTarget {
@@ -36,9 +37,11 @@ class SplashViewModel @Inject constructor(
 
     private var isAnimationTimerFinished = false
     private var isConsentFinished = false
+    private var isSdkReady = AdMobManager.isInitializedFlow.value
 
     init {
         startSplashTimer()
+        awaitSdkInitialization()
     }
 
     private fun startSplashTimer() {
@@ -49,13 +52,26 @@ class SplashViewModel @Inject constructor(
         }
     }
 
+    private fun awaitSdkInitialization() {
+        if (isSdkReady) return
+        viewModelScope.launch {
+            // Wait up to 7.5s for MobileAds.initialize (GMA + Mediation adapters take ~6-9s on cold start)
+            val initialized = withTimeoutOrNull(7500L) {
+                AdMobManager.isInitializedFlow.first { it }
+            } != null
+            android.util.Log.d("AdDebug", "SplashViewModel.awaitSdkInitialization: initialized=$initialized")
+            isSdkReady = true
+            checkReadyToNavigate()
+        }
+    }
+
     fun onConsentGathered() {
         isConsentFinished = true
         checkReadyToNavigate()
     }
 
     private fun checkReadyToNavigate() {
-        if (!isAnimationTimerFinished || !isConsentFinished) return
+        if (!isAnimationTimerFinished || !isConsentFinished || !isSdkReady) return
 
         viewModelScope.launch {
             val isLanguageSelected = userPrefsRepository.isLanguageSelected.first()

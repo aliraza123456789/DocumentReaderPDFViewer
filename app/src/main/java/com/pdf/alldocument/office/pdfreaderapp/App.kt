@@ -54,6 +54,7 @@ class App : Application(), Configuration.Provider {
         }
 
         // Init Ads
+        android.util.Log.d("AdDebug", "App.onCreate: calling adMobManager.initialize & appOpenAdHelper.init")
         adMobManager.initialize(this)
         appOpenAdHelper.init(this)
 
@@ -61,6 +62,7 @@ class App : Application(), Configuration.Provider {
         CoroutineScope(Dispatchers.Main).launch {
             billingManager.purchaseState.collect { state ->
                 val isPro = state is PurchaseState.Subscribed
+                android.util.Log.d("AdDebug", "App.billingState: state=$state, isPro=$isPro")
                 AdMobManager.isPremiumUser = isPro
                 appOpenAdHelper.isPremiumUser = isPro
                 interstitialAdHelper.isPremiumUser = isPro

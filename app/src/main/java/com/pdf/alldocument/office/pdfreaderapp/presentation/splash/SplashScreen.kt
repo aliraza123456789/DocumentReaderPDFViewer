@@ -56,15 +56,19 @@ fun SplashScreen(
 
     // Initialize and preload Interstitial ad early during splash animation
     LaunchedEffect(Unit) {
+        android.util.Log.d("AdDebug", "SplashScreen: LaunchedEffect started, activity=${activity != null}, canRequestAds=${viewModel.consentManager.canRequestAds}, sdkInit=${viewModel.adMobManager.isInitialized}")
         viewModel.adMobManager.initialize(context) {
+            android.util.Log.d("AdDebug", "SplashScreen: adMobManager.initialize callback -> calling interstitial.loadAd")
             viewModel.interstitialAdHelper.loadAd(context)
         }
         if (activity != null) {
-            viewModel.consentManager.gatherConsent(activity) { _ ->
+            viewModel.consentManager.gatherConsent(activity) { formError ->
+                android.util.Log.d("AdDebug", "SplashScreen: gatherConsent callback formError=${formError?.message}, canRequestAds=${viewModel.consentManager.canRequestAds}")
                 viewModel.interstitialAdHelper.loadAd(context)
                 viewModel.onConsentGathered()
             }
         } else {
+            android.util.Log.w("AdDebug", "SplashScreen: activity is null, skipping consent")
             viewModel.onConsentGathered()
         }
     }
@@ -92,7 +96,7 @@ fun SplashScreen(
                 viewModel.interstitialAdHelper.showSplashAd(
                     activity = activity,
                     adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_SPLASH_INTER,
-                    maxWaitMs = 3500L,
+                    maxWaitMs = 9000L,
                     onDismiss = onNavigate
                 )
             } else {
@@ -166,12 +170,21 @@ fun SplashScreen(
             )
         }
 
-        // Fill progress smoothly
+        // Fill progress smoothly up to 88% while SDK/consent initializes, then complete to 100% when ready
         launch {
             delay(150)
             progress.animateTo(
+                targetValue = 0.88f,
+                animationSpec = tween(4800, easing = FastOutSlowInEasing)
+            )
+        }
+    }
+
+    LaunchedEffect(target) {
+        if (target !is SplashNavigationTarget.Loading) {
+            progress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(1900, easing = FastOutSlowInEasing)
+                animationSpec = tween(250, easing = FastOutSlowInEasing)
             )
         }
     }

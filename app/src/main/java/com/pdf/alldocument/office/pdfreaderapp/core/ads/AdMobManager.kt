@@ -122,31 +122,76 @@ class AdMobManager @Inject constructor() {
     var isInitialized = false
         private set
 
+    @Volatile
+    private var isInitializing = false
+
+    private val initLock = Any()
+    private val pendingInitCallbacks = mutableListOf<() -> Unit>()
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
     fun initialize(context: Context, onComplete: (() -> Unit)? = null) {
-        if (isInitialized) {
-            onComplete?.invoke()
-            return
+        val shouldStartInit: Boolean
+        synchronized(initLock) {
+            if (isInitialized) {
+                Log.d("AdDebug", "AdMobManager.initialize: already initialized, invoking onComplete")
+                onComplete?.let { mainHandler.post(it) }
+                return
+            }
+            if (onComplete != null) {
+                pendingInitCallbacks.add(onComplete)
+            }
+            if (isInitializing) {
+                Log.d("AdDebug", "AdMobManager.initialize: already in progress, queued callback")
+                return
+            }
+            isInitializing = true
+            shouldStartInit = true
         }
+
+        if (!shouldStartInit) return
+
+        val appContext = context.applicationContext
         try {
-            val appId = getAppId(context)
+            val appId = getAppId(appContext)
+            Log.d("AdDebug", "AdMobManager.initialize: starting with appId=$appId")
             val config = com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig.Builder(appId).build()
             MobileAds.initialize(
-                context,
+                appContext,
                 config,
                 object : com.google.android.libraries.ads.mobile.sdk.initialization.OnAdapterInitializationCompleteListener {
                     override fun onAdapterInitializationComplete(status: com.google.android.libraries.ads.mobile.sdk.initialization.InitializationStatus) {
-                        isInitialized = true
-                        _isInitializedFlow.value = true
+                        val callbacksToRun: List<() -> Unit>
+                        synchronized(initLock) {
+                            isInitialized = true
+                            isInitializing = false
+                            _isInitializedFlow.value = true
+                            callbacksToRun = pendingInitCallbacks.toList()
+                            pendingInitCallbacks.clear()
+                        }
                         Log.d(TAG, "GMA MobileAds initialized successfully: $status")
+                        Log.d("AdDebug", "AdMobManager.initialize: COMPLETE, adapters=${status.adapterStatusMap.size}, callbacks=${callbacksToRun.size}")
                         status.adapterStatusMap.forEach { (adapterClass, adapterStatus) ->
                             Log.d(TAG, "Mediation Adapter: $adapterClass, State: ${adapterStatus.initializationState}, Description: ${adapterStatus.description}")
+                            Log.d("AdDebug", "Adapter: $adapterClass -> ${adapterStatus.initializationState} (${adapterStatus.description})")
                         }
-                        onComplete?.invoke()
+                        mainHandler.post {
+                            callbacksToRun.forEach { it.invoke() }
+                        }
                     }
                 }
             )
         } catch (e: Exception) {
+            val callbacksToRun: List<() -> Unit>
+            synchronized(initLock) {
+                isInitializing = false
+                callbacksToRun = pendingInitCallbacks.toList()
+                pendingInitCallbacks.clear()
+            }
             Log.e(TAG, "Failed to initialize Next-Gen MobileAds", e)
+            Log.e("AdDebug", "AdMobManager.initialize: EXCEPTION ${e.message}", e)
+            mainHandler.post {
+                callbacksToRun.forEach { it.invoke() }
+            }
         }
         fetchRemoteConfig()
     }
@@ -155,8 +200,10 @@ class AdMobManager @Inject constructor() {
         try {
             val remoteConfig = FirebaseRemoteConfig.getInstance()
             remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
+                Log.d("AdDebug", "RemoteConfig fetchAndActivate: isSuccessful=${task.isSuccessful}, error=${task.exception?.message}")
                 if (task.isSuccessful) {
                     val jsonString = remoteConfig.getString(REMOTE_CONFIG_KEY)
+                    Log.d("AdDebug", "RemoteConfig [$REMOTE_CONFIG_KEY]: '${jsonString.take(300)}'")
                     if (jsonString.isNotBlank()) {
                         parseRemoteConfigJson(jsonString)
                     }
@@ -164,6 +211,7 @@ class AdMobManager @Inject constructor() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error fetching Remote Config: ${e.message}")
+            Log.e("AdDebug", "RemoteConfig exception: ${e.message}")
         }
     }
 

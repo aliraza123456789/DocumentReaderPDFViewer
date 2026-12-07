@@ -92,17 +92,21 @@ class GoogleMobileAdsConsentManager @Inject constructor(
         }
 
         val params = paramsBuilder.build()
+        Log.d("AdDebug", "Consent.gatherConsent: starting. initial canRequestAds=$canRequestAds, consentStatus=${consentInformation.consentStatus}")
 
         consentInformation.requestConsentInfoUpdate(
             activity,
             params,
             {
+                Log.d("AdDebug", "Consent.requestConsentInfoUpdate: SUCCESS, consentStatus=${consentInformation.consentStatus}, formAvailable=${consentInformation.isConsentFormAvailable}")
                 // Consent info updated successfully; show form if required by regulations
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { formError ->
                     if (formError != null) {
                         Log.w(TAG, "Consent form error: [${formError.errorCode}] ${formError.message}")
+                        Log.w("AdDebug", "Consent.loadAndShowForm ERROR: [${formError.errorCode}] ${formError.message}, canRequestAds=$canRequestAds")
                     } else {
                         Log.d(TAG, "Consent gathering completed. canRequestAds=$canRequestAds")
+                        Log.d("AdDebug", "Consent.loadAndShowForm COMPLETE: canRequestAds=$canRequestAds, privacyReq=$isPrivacyOptionsRequired")
                     }
                     mainHandler.post {
                         onConsentGatheringCompleteListener(formError)
@@ -114,6 +118,7 @@ class GoogleMobileAdsConsentManager @Inject constructor(
                     TAG,
                     "Failed to update consent info: [${requestConsentError.errorCode}] ${requestConsentError.message}"
                 )
+                Log.e("AdDebug", "Consent.requestConsentInfoUpdate FAILED: [${requestConsentError.errorCode}] ${requestConsentError.message}, canRequestAds=$canRequestAds")
                 mainHandler.post {
                     onConsentGatheringCompleteListener(requestConsentError)
                 }

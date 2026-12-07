@@ -88,6 +88,7 @@ class AppOpenAdHelper @Inject constructor(
 
         if (!AdMobManager.isInitializedFlow.value) {
             Log.d(TAG, "loadAd skipped: MobileAds SDK not initialized yet.")
+            Log.d("AdDebug", "AppOpen.loadAd skipped: MobileAds SDK not initialized yet.")
             return
         }
 
@@ -95,6 +96,7 @@ class AppOpenAdHelper @Inject constructor(
             val consentManager = GoogleMobileAdsConsentManager.getInstance(context)
             if (!consentManager.canRequestAds) {
                 Log.d(TAG, "loadAd skipped: consent not granted yet.")
+                Log.d("AdDebug", "AppOpen.loadAd skipped: canRequestAds=false")
                 return
             }
         } catch (_: Exception) {}
@@ -102,12 +104,14 @@ class AppOpenAdHelper @Inject constructor(
         // Enforce rule: second request must NEVER be sent until the loaded ad is actually shown.
         if (isAdLoading || (isAdRequested && appOpenAd != null) || isPremiumUser || !AdMobManager.isAdEnabled(AdMobManager.KEY_APP_OPEN)) {
             Log.d(TAG, "loadAd skipped: isAdLoading=$isAdLoading, isAdRequested=$isAdRequested, hasAd=${appOpenAd != null}")
+            Log.d("AdDebug", "AppOpen.loadAd skipped: loading=$isAdLoading, hasAd=${appOpenAd != null}, isPremium=$isPremiumUser, enabled=${AdMobManager.isAdEnabled(AdMobManager.KEY_APP_OPEN)}")
             return
         }
 
         isAdLoading = true
         isAdRequested = true
         val targetId = AdMobManager.getAppOpenId(context)
+        Log.d("AdDebug", "AppOpen.loadAd requesting: $targetId")
         val request = AdRequest.Builder(targetId).build()
         try {
             AppOpenAd.load(
@@ -119,6 +123,7 @@ class AppOpenAdHelper @Inject constructor(
                             isAdLoading = false
                             loadTime = Date().time
                             Log.d(TAG, "GMA Next-Gen AppOpenAd loaded successfully.")
+                            Log.d("AdDebug", "AppOpen.onAdLoaded SUCCESS ($targetId)")
                         }
                     }
 
@@ -128,6 +133,7 @@ class AppOpenAdHelper @Inject constructor(
                             isAdLoading = false
                             isAdRequested = false // Reset only on load failure to allow retry
                             Log.e(TAG, "GMA Next-Gen AppOpenAd failed to load: ${adError.message}")
+                            Log.e("AdDebug", "AppOpen.onAdFailedToLoad ($targetId): ${adError.message} | $adError")
                         }
                     }
                 }

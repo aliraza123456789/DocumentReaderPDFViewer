@@ -164,6 +164,7 @@ fun PremiumScreen(
                 activity = activity,
                 adKey = AdMobManager.KEY_INTRO_INTER,
                 frequencyEveryClicks = 1,
+                bypassCooldown = true,
                 onAdDismissed = onNavigateBack
             )
         } else {

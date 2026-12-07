@@ -38,25 +38,68 @@ fun BannerAdView(
     adKey: String = AdMobManager.KEY_MAIN_BANNER
 ) {
     val isPremium by AdMobManager.isPremiumUserFlow.collectAsState()
-    if (isPremium || !AdMobManager.isAdEnabled(adKey)) return
+    if (isPremium || !AdMobManager.isAdEnabled(adKey)) {
+        android.util.Log.d("AdDebug", "BannerAdView skipped ($adKey): isPremium=$isPremium, enabled=${AdMobManager.isAdEnabled(adKey)}")
+        return
+    }
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getBannerId(context)
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
-    if (!isAdsInitialized) return
+    val canRequest = try {
+        GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
+    } catch (_: Exception) {
+        true
+    }
+    if (!isAdsInitialized || !canRequest) {
+        android.util.Log.d("AdDebug", "BannerAdView skipped ($targetId): isAdsInitialized=$isAdsInitialized, canRequest=$canRequest")
+        return
+    }
 
     AndroidView(
         modifier = modifier.fillMaxWidth(),
         factory = {
             AdView(context).apply {
-                val bannerRequest = BannerAdRequest.Builder(targetId, AdSize.BANNER).build()
-                loadAd(
-                    bannerRequest,
-                    object : AdLoadCallback<BannerAd> {
-                        override fun onAdLoaded(ad: BannerAd) {}
-                        override fun onAdFailedToLoad(adError: LoadAdError) {}
+                var isDetached = false
+                var pendingRetry: Runnable? = null
+
+                addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) {
+                        isDetached = false
                     }
-                )
+
+                    override fun onViewDetachedFromWindow(v: View) {
+                        isDetached = true
+                        pendingRetry?.let { mainHandler.removeCallbacks(it) }
+                        pendingRetry = null
+                    }
+                })
+
+                fun requestBanner(attempt: Int) {
+                    if (isDetached) return
+                    android.util.Log.d("AdDebug", "BannerAdView.loadAd requesting (attempt ${attempt + 1}): $targetId")
+                    val bannerRequest = BannerAdRequest.Builder(targetId, AdSize.BANNER).build()
+                    loadAd(
+                        bannerRequest,
+                        object : AdLoadCallback<BannerAd> {
+                            override fun onAdLoaded(ad: BannerAd) {
+                                android.util.Log.d("AdDebug", "BannerAdView.onAdLoaded SUCCESS ($targetId)")
+                            }
+
+                            override fun onAdFailedToLoad(adError: LoadAdError) {
+                                android.util.Log.e("AdDebug", "BannerAdView.onAdFailedToLoad ($targetId, attempt ${attempt + 1}): ${adError.message} | $adError")
+                                val isCancelled = adError.toString().contains("CANCELLED", ignoreCase = true)
+                                if (!isDetached && !isCancelled && attempt < 2) {
+                                    val runnable = Runnable { requestBanner(attempt + 1) }
+                                    pendingRetry = runnable
+                                    mainHandler.postDelayed(runnable, 2500L)
+                                }
+                            }
+                        }
+                    )
+                }
+
+                requestBanner(0)
             }
         }
     )
@@ -125,22 +168,22 @@ fun NativeAdCard(
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getNativeId(context)
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
+    val canRequest = try {
+        GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
+    } catch (_: Exception) {
+        true
+    }
     var currentNativeAd by remember(targetId) { mutableStateOf<NativeAd?>(null) }
     val hasBeenBound = remember(targetId) { mutableStateOf(false) }
 
-    DisposableEffect(targetId, isAdsInitialized) {
+    DisposableEffect(targetId, isAdsInitialized, canRequest) {
         var isDisposed = false
+        var pendingRetry: Runnable? = null
         val cached = NativeAdCache.take(targetId)
-        val canRequest = try {
-            GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
-        } catch (_: Exception) {
-            true
-        }
 
-        if (cached != null) {
-            hasBeenBound.value = false
-            currentNativeAd = cached
-        } else if (isAdsInitialized && canRequest) {
+        fun attemptLoad(attempt: Int) {
+            if (isDisposed) return
+            android.util.Log.d("AdDebug", "NativeAdCard ($targetId): requesting NativeAd (attempt ${attempt + 1})")
             val request = NativeAdRequest.Builder(
                 targetId,
                 listOf(com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType.NATIVE)
@@ -160,6 +203,7 @@ fun NativeAdCard(
                                 hasBeenBound.value = false
                                 currentNativeAd = nativeAd
                                 android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
+                                android.util.Log.d("AdDebug", "NativeAdCard.onNativeAdLoaded SUCCESS ($targetId): headline=${nativeAd.headline}")
                             }
                         }
 
@@ -169,6 +213,13 @@ fun NativeAdCard(
                                     currentNativeAd = null
                                 }
                                 android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
+                                android.util.Log.e("AdDebug", "NativeAdCard.onAdFailedToLoad ($targetId, attempt ${attempt + 1}): ${adError.message} | $adError")
+                                val isCancelled = adError.toString().contains("CANCELLED", ignoreCase = true)
+                                if (!isDisposed && !isCancelled && attempt < 2) {
+                                    val runnable = Runnable { attemptLoad(attempt + 1) }
+                                    pendingRetry = runnable
+                                    mainHandler.postDelayed(runnable, 2000L)
+                                }
                             }
                         }
                     }
@@ -176,11 +227,24 @@ fun NativeAdCard(
             } catch (e: Exception) {
                 currentNativeAd = null
                 android.util.Log.e("NativeAdCard", "Failed to load NativeAd", e)
+                android.util.Log.e("AdDebug", "NativeAdCard exception ($targetId): ${e.message}", e)
             }
+        }
+
+        if (cached != null) {
+            android.util.Log.d("AdDebug", "NativeAdCard ($targetId): using cached ad")
+            hasBeenBound.value = false
+            currentNativeAd = cached
+        } else if (isAdsInitialized && canRequest) {
+            attemptLoad(0)
+        } else {
+            android.util.Log.d("AdDebug", "NativeAdCard ($targetId) skipped: isAdsInitialized=$isAdsInitialized, canRequest=$canRequest")
         }
 
         onDispose {
             isDisposed = true
+            pendingRetry?.let { mainHandler.removeCallbacks(it) }
+            pendingRetry = null
             val ad = currentNativeAd
             currentNativeAd = null
             if (ad != null) {
