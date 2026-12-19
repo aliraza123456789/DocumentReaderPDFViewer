@@ -55,8 +55,8 @@ class SplashViewModel @Inject constructor(
     private fun awaitSdkInitialization() {
         if (isSdkReady) return
         viewModelScope.launch {
-            // Wait up to 7.5s for MobileAds.initialize (GMA + Mediation adapters take ~6-9s on cold start)
-            val initialized = withTimeoutOrNull(7500L) {
+            // Wait up to 10s for MobileAds.initialize (GMA + Mediation adapters take ~6-9s on cold start)
+            val initialized = withTimeoutOrNull(10000L) {
                 AdMobManager.isInitializedFlow.first { it }
             } != null
             android.util.Log.d("AdDebug", "SplashViewModel.awaitSdkInitialization: initialized=$initialized")

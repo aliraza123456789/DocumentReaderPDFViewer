@@ -1,5 +1,6 @@
 package com.pdf.alldocument.office.pdfreaderapp.presentation.language
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,10 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager
 import com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdCard
 import com.pdf.alldocument.office.pdfreaderapp.core.ads.NativeAdStyle
 import com.pdf.alldocument.office.pdfreaderapp.core.localization.LanguageManager
 import com.pdf.alldocument.office.pdfreaderapp.core.localization.SupportedLanguage
+import com.pdf.alldocument.office.pdfreaderapp.core.util.findActivity
 import kotlinx.coroutines.launch
 
 // Green colour that matches the "Done" button and selected radio in the reference design
@@ -42,7 +45,7 @@ fun LanguageScreen(
     onLanguageSelected: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val activity = context as? android.app.Activity
+    val activity = remember(context) { context.findActivity() }
     val savedCode by viewModel.selectedLanguageCode.collectAsStateWithLifecycle()
     var userSelectedCode by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCode = userSelectedCode ?: savedCode
@@ -55,26 +58,29 @@ fun LanguageScreen(
     val scope = rememberCoroutineScope()
     var isProcessing by remember { mutableStateOf(false) }
 
-    val onConfirmSelection = {
+    val showLanguageInterstitialThen: (() -> Unit) -> Unit = { onDone ->
         if (!isProcessing) {
             isProcessing = true
-            val proceedNext = {
-                scope.launch {
-                    viewModel.saveLanguageSuspend(selectedCode)
-                    LanguageManager.setAppLocale(context, selectedCode)
-                    onLanguageSelected()
-                }
-            }
-
             if (activity != null) {
                 viewModel.interstitialAdHelper.showAd(
                     activity = activity,
-                    adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_LANGUAGE_INTER,
+                    adKey = AdMobManager.KEY_LANGUAGE_INTER,
                     frequencyEveryClicks = 1,
-                    onAdDismissed = { proceedNext() }
+                    bypassCooldown = true,
+                    onAdDismissed = onDone
                 )
             } else {
-                proceedNext()
+                onDone()
+            }
+        }
+    }
+
+    val onConfirmSelection = {
+        showLanguageInterstitialThen {
+            scope.launch {
+                viewModel.saveLanguageSuspend(selectedCode)
+                LanguageManager.setAppLocale(context, selectedCode)
+                onLanguageSelected()
             }
         }
     }

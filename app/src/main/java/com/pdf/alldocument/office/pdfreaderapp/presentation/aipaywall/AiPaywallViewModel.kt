@@ -2,6 +2,7 @@ package com.pdf.alldocument.office.pdfreaderapp.presentation.aipaywall
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 import com.pdf.alldocument.office.pdfreaderapp.core.analytics.AnalyticsManager
 import com.pdf.alldocument.office.pdfreaderapp.core.billing.BillingManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,7 +28,8 @@ sealed interface AiPaywallEvent {
 @HiltViewModel
 class AiPaywallViewModel @Inject constructor(
     private val billingManager: BillingManager,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    val interstitialAdHelper: InterstitialAdHelper
 ) : ViewModel() {
 
     private val _selectedPlan = MutableStateFlow(SubscriptionPlan.ANNUALLY)

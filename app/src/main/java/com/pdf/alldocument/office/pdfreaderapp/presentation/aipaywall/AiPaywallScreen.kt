@@ -1,6 +1,7 @@
 package com.pdf.alldocument.office.pdfreaderapp.presentation.aipaywall
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager
+import com.pdf.alldocument.office.pdfreaderapp.core.util.findActivity
 
 @Composable
 fun AiPaywallScreen(
@@ -42,9 +45,34 @@ fun AiPaywallScreen(
     val selectedPlan by viewModel.selectedPlan.collectAsStateWithLifecycle()
     val isPurchasing by viewModel.isPurchasing.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
 
     var showDetailSheet by remember { mutableStateOf(false) }
     var showSetDefaultSheet by remember { mutableStateOf(false) }
+    var isClosing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.interstitialAdHelper.loadAd(context)
+    }
+
+    val onCloseWithAd: () -> Unit = {
+        if (!isClosing) {
+            isClosing = true
+            if (activity != null) {
+                viewModel.interstitialAdHelper.showAd(
+                    activity = activity,
+                    adKey = AdMobManager.KEY_INTRO_INTER,
+                    frequencyEveryClicks = 1,
+                    bypassCooldown = true,
+                    onAdDismissed = onNavigateBack
+                )
+            } else {
+                onNavigateBack()
+            }
+        }
+    }
+
+    BackHandler(onBack = onCloseWithAd)
 
     Box(
         modifier = Modifier
@@ -103,7 +131,7 @@ fun AiPaywallScreen(
 
                 // Circular close button
                 IconButton(
-                    onClick = onNavigateBack,
+                    onClick = onCloseWithAd,
                     modifier = Modifier
                         .size(32.dp)
                         .background(Color(0xFFE2E8F0).copy(alpha = 0.8f), CircleShape)

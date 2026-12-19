@@ -68,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -95,6 +96,7 @@ import com.pdf.alldocument.office.pdfreaderapp.R
 import com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager
 import com.pdf.alldocument.office.pdfreaderapp.core.billing.BillingManager
 import com.pdf.alldocument.office.pdfreaderapp.core.billing.PurchaseState
+import com.pdf.alldocument.office.pdfreaderapp.core.util.findActivity
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.AccentGold
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.BrandPurple
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.BrandPurpleContainer
@@ -150,25 +152,29 @@ fun PremiumScreen(
     val products by viewModel.products.collectAsStateWithLifecycle()
     val isRestoring by viewModel.isRestoring.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findActivity() }
 
     var remainingSeconds by remember { mutableIntStateOf(0) }
+    var isClosing by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.interstitialAdHelper.loadAd(context)
     }
 
-    val onCloseWithAd = {
-        if (activity != null) {
-            viewModel.interstitialAdHelper.showAd(
-                activity = activity,
-                adKey = AdMobManager.KEY_INTRO_INTER,
-                frequencyEveryClicks = 1,
-                bypassCooldown = true,
-                onAdDismissed = onNavigateBack
-            )
-        } else {
-            onNavigateBack()
+    val onCloseWithAd: () -> Unit = {
+        if (!isClosing) {
+            isClosing = true
+            if (activity != null) {
+                viewModel.interstitialAdHelper.showAd(
+                    activity = activity,
+                    adKey = AdMobManager.KEY_INTRO_INTER,
+                    frequencyEveryClicks = 1,
+                    bypassCooldown = true,
+                    onAdDismissed = onNavigateBack
+                )
+            } else {
+                onNavigateBack()
+            }
         }
     }
 

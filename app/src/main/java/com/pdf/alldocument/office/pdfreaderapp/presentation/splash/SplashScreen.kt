@@ -30,17 +30,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pdf.alldocument.office.pdfreaderapp.R
 import com.pdf.alldocument.office.pdfreaderapp.core.designsystem.*
+import com.pdf.alldocument.office.pdfreaderapp.core.util.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private fun Context.findActivity(): Activity? {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
-}
 
 @Composable
 fun SplashScreen(
@@ -96,7 +88,7 @@ fun SplashScreen(
                 viewModel.interstitialAdHelper.showSplashAd(
                     activity = activity,
                     adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_SPLASH_INTER,
-                    maxWaitMs = 3000L,
+                    maxWaitMs = 4500L,
                     onDismiss = onNavigate
                 )
             } else {
