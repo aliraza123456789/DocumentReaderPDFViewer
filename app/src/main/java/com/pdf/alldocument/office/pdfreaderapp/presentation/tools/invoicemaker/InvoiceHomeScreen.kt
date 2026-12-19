@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +79,12 @@ fun InvoiceHomeScreen(
     var pendingLockedTemplate by remember { mutableStateOf<TemplateStyle?>(null) }
     var isLoadingRewardedAd by remember { mutableStateOf(false) }
 
+    LaunchedEffect(pendingLockedTemplate) {
+        if (pendingLockedTemplate != null && !isPro) {
+            rewardedAdHelper?.loadAd(context)
+        }
+    }
+
     pendingLockedTemplate?.let { tpl ->
         ProFeatureGateDialog(
             title = "Premium Invoice Template",
@@ -98,6 +105,9 @@ fun InvoiceHomeScreen(
                         onAdUnavailable = {
                             isLoadingRewardedAd = false
                             Toast.makeText(context, "Ad not ready right now. Please try again.", Toast.LENGTH_SHORT).show()
+                        },
+                        onAdDismissedWithoutReward = {
+                            isLoadingRewardedAd = false
                         }
                     )
                 }

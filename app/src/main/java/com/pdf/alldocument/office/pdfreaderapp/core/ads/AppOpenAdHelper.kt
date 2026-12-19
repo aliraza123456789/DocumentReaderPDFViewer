@@ -27,6 +27,7 @@ class AppOpenAdHelper @Inject constructor(
 
     companion object {
         private const val TAG = "AppOpenAdHelper"
+        private const val MIN_SHOW_INTERVAL_MS = 60_000L
         var isAlreadyShowingAd = false
         var lastInterstitialDismissedTime: Long = 0L
     }
@@ -46,9 +47,15 @@ class AppOpenAdHelper @Inject constructor(
     private var isAdRequested = false
     private var currentActivity: Activity? = null
     private var loadTime: Long = 0
+    private var lastShownTimeMs: Long = 0L
+    private var suppressUntilMs: Long = 0L
     private var pendingShowTimestamp: Long = 0L
     var isShowingAd = false
     var isPremiumUser = false
+
+    fun suppressBriefly(durationMs: Long = 30_000L) {
+        suppressUntilMs = System.currentTimeMillis() + durationMs
+    }
 
     fun init(application: Application) {
         application.registerActivityLifecycleCallbacks(this)
@@ -64,8 +71,14 @@ class AppOpenAdHelper @Inject constructor(
             return
         }
 
+        val now = System.currentTimeMillis()
+        if (now < suppressUntilMs || (now - lastShownTimeMs < MIN_SHOW_INTERVAL_MS)) {
+            Log.d(TAG, "Skipping App Open ad: suppressed or within 60s cooldown.")
+            return
+        }
+
         // Never show App Open Ad while an Interstitial Ad is showing or was just dismissed
-        if (AdMobManager.isInterstitialShowing || isAlreadyShowingAd || (System.currentTimeMillis() - lastInterstitialDismissedTime < 3000L)) {
+        if (AdMobManager.isInterstitialShowing || isAlreadyShowingAd || (now - lastInterstitialDismissedTime < 3000L)) {
             Log.d(TAG, "Skipping App Open ad because Interstitial/another ad is currently visible or recently closed.")
             return
         }
@@ -76,7 +89,7 @@ class AppOpenAdHelper @Inject constructor(
             showAdIfAvailable(activity)
         } else {
             // ProcessLifecycleOwner.onStart may fire just before onActivityStarted; retry once activity attaches.
-            pendingShowTimestamp = System.currentTimeMillis()
+            pendingShowTimestamp = now
         }
     }
 
@@ -111,6 +124,8 @@ class AppOpenAdHelper @Inject constructor(
         isAdLoading = true
         isAdRequested = true
         val targetId = AdMobManager.getAppOpenId(context)
+        val requestStartMs = System.currentTimeMillis()
+        analyticsManager.logAdRequested("app_open", targetId)
         Log.d("AdDebug", "AppOpen.loadAd requesting: $targetId")
         val request = AdRequest.Builder(targetId).build()
         try {
@@ -122,8 +137,11 @@ class AppOpenAdHelper @Inject constructor(
                             appOpenAd = ad
                             isAdLoading = false
                             loadTime = Date().time
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            val source = AdMobManager.getAdSourceName(ad.getResponseInfo())
+                            analyticsManager.logAdLoaded("app_open", targetId, latencyMs, source)
                             Log.d(TAG, "GMA Next-Gen AppOpenAd loaded successfully.")
-                            Log.d("AdDebug", "AppOpen.onAdLoaded SUCCESS ($targetId)")
+                            Log.d("AdDebug", "AppOpen.onAdLoaded SUCCESS ($targetId) source=$source")
                         }
                     }
 
@@ -132,6 +150,8 @@ class AppOpenAdHelper @Inject constructor(
                             appOpenAd = null
                             isAdLoading = false
                             isAdRequested = false // Reset only on load failure to allow retry
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            analyticsManager.logAdLoadFailed("app_open", targetId, latencyMs, adError.code.name)
                             Log.e(TAG, "GMA Next-Gen AppOpenAd failed to load: ${adError.message}")
                             Log.e("AdDebug", "AppOpen.onAdFailedToLoad ($targetId): ${adError.message} | $adError")
                         }
@@ -168,7 +188,10 @@ class AppOpenAdHelper @Inject constructor(
             runOnMainThread { onDismiss() }
         }
 
-        if (isShowingAd || isAlreadyShowingAd || isPremiumUser || AdMobManager.isInterstitialShowing) {
+        val now = System.currentTimeMillis()
+        if (isShowingAd || isAlreadyShowingAd || isPremiumUser || AdMobManager.isInterstitialShowing ||
+            now < suppressUntilMs || (now - lastShownTimeMs < MIN_SHOW_INTERVAL_MS)
+        ) {
             safeDismiss()
             return
         }
@@ -183,15 +206,17 @@ class AppOpenAdHelper @Inject constructor(
 
         val ad = appOpenAd
         if (ad != null) {
+            val adUnitId = AdMobManager.getAppOpenId(activity)
+            val adSource = AdMobManager.getAdSourceName(ad.getResponseInfo())
             ad.adEventCallback = object : AppOpenAdEventCallback {
                 override fun onAdDismissedFullScreenContent() {
                     runOnMainThread {
                         appOpenAd = null
                         isShowingAd = false
                         isAlreadyShowingAd = false
-                        // Now that the ad was successfully shown and dismissed, reset and load the next ad
+                        // Avoid eager reload on dismiss; next load happens on next warm-start miss
+                        // or Home entry so exiting users do not waste preloaded impressions.
                         isAdRequested = false
-                        loadAd(activity)
                         safeDismiss()
                     }
                 }
@@ -202,7 +227,7 @@ class AppOpenAdHelper @Inject constructor(
                         isShowingAd = false
                         isAlreadyShowingAd = false
                         isAdRequested = false
-                        loadAd(activity)
+                        analyticsManager.logAdShowFailed("app_open", adUnitId, fullScreenContentError.code.name)
                         safeDismiss()
                     }
                 }
@@ -211,8 +236,17 @@ class AppOpenAdHelper @Inject constructor(
                     runOnMainThread {
                         isShowingAd = true
                         isAlreadyShowingAd = true
-                        analyticsManager.logAdDisplay("app_open", AdMobManager.getAppOpenId(activity))
+                        lastShownTimeMs = System.currentTimeMillis()
+                        analyticsManager.logAdDisplay("app_open", adUnitId)
                     }
+                }
+
+                override fun onAdImpression() {
+                    analyticsManager.logAdImpression("app_open", adUnitId, adSource)
+                }
+
+                override fun onAdClicked() {
+                    analyticsManager.logAdClicked("app_open", adUnitId, adSource)
                 }
             }
             runOnMainThread {

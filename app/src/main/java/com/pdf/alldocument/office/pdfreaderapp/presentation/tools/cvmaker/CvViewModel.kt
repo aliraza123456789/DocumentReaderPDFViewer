@@ -407,6 +407,12 @@ fun CvMakerEntryScreen(
     var pendingLockedTemplate by remember { mutableStateOf<CvTemplate?>(null) }
     var isLoadingRewardedAd by remember { mutableStateOf(false) }
 
+    LaunchedEffect(pendingLockedTemplate, showMultiProfileGate, pendingAiRequest) {
+        if (!isPro && (pendingLockedTemplate != null || showMultiProfileGate || pendingAiRequest != null)) {
+            rewardedAdHelper?.loadAd(context)
+        }
+    }
+
     pendingLockedTemplate?.let { tpl ->
         ProFeatureGateDialog(
             title = "Premium CV Template",
@@ -428,6 +434,9 @@ fun CvMakerEntryScreen(
                         onAdUnavailable = {
                             isLoadingRewardedAd = false
                             Toast.makeText(context, "Ad not ready right now. Please try again.", Toast.LENGTH_SHORT).show()
+                        },
+                        onAdDismissedWithoutReward = {
+                            isLoadingRewardedAd = false
                         }
                     )
                 }
@@ -456,6 +465,9 @@ fun CvMakerEntryScreen(
                         onAdUnavailable = {
                             isLoadingRewardedAd = false
                             Toast.makeText(context, "Ad not ready right now. Please try again.", Toast.LENGTH_SHORT).show()
+                        },
+                        onAdDismissedWithoutReward = {
+                            isLoadingRewardedAd = false
                         }
                     )
                 }
@@ -484,6 +496,9 @@ fun CvMakerEntryScreen(
                         onAdUnavailable = {
                             isLoadingRewardedAd = false
                             Toast.makeText(context, "Ad not ready right now. Please try again.", Toast.LENGTH_SHORT).show()
+                        },
+                        onAdDismissedWithoutReward = {
+                            isLoadingRewardedAd = false
                         }
                     )
                 }

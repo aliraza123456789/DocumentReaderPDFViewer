@@ -99,6 +99,9 @@ class MainActivity : ComponentActivity() {
                 // Track if in-app update check has been executed for this session
                 var hasCheckedForUpdate by rememberSaveable { mutableStateOf(false) }
 
+                // Track if App Open ad has been preloaded once for this session on Home
+                var hasPreloadedAppOpen by rememberSaveable { mutableStateOf(false) }
+
                 val snackbarHostState = remember { SnackbarHostState() }
                 val isUpdateDownloaded by inAppUpdateManager.isUpdateDownloaded.collectAsStateWithLifecycle()
 
@@ -141,8 +144,11 @@ class MainActivity : ComponentActivity() {
                             currentRoute?.contains("Home") == true
 
                     if (isMainScreen) {
-                        // Preload App Open ad once the user reaches Home (after SDK init & UMP consent)
-                        appOpenAdHelper.loadAd(this@MainActivity)
+                        // Preload App Open ad once per session when reaching Home (after SDK init & UMP consent)
+                        if (!hasPreloadedAppOpen) {
+                            hasPreloadedAppOpen = true
+                            appOpenAdHelper.loadAd(this@MainActivity)
+                        }
 
                         if (!hasRequestedPermissionOnMainScreen) {
                             hasRequestedPermissionOnMainScreen = true
@@ -212,6 +218,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // Android 11+ (API 30+): MANAGE_EXTERNAL_STORAGE is required to read and manage all documents
             if (!Environment.isExternalStorageManager()) {
+                appOpenAdHelper.suppressBriefly()
                 try {
                     val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
                         data = Uri.parse("package:$packageName")

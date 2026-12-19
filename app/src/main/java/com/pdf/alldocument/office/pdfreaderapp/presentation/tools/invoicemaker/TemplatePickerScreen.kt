@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +94,12 @@ fun TemplatePickerScreen(
     val context = LocalContext.current
     val activity = context as? Activity
 
+    LaunchedEffect(pendingLockedTemplate) {
+        if (pendingLockedTemplate != null && !isPro) {
+            rewardedAdHelper?.loadAd(context)
+        }
+    }
+
     pendingLockedTemplate?.let { tpl ->
         ProFeatureGateDialog(
             title = "Premium Invoice Template",
@@ -113,6 +120,9 @@ fun TemplatePickerScreen(
                         onAdUnavailable = {
                             isLoadingRewardedAd = false
                             Toast.makeText(context, "Ad not ready right now. Please try again.", Toast.LENGTH_SHORT).show()
+                        },
+                        onAdDismissedWithoutReward = {
+                            isLoadingRewardedAd = false
                         }
                     )
                 }

@@ -18,8 +18,8 @@ android {
         applicationId = "com.pdf.alldocument.office.pdfreaderapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 20
-        versionName = "6.0.20"
+        versionCode = 21
+        versionName = "6.0.21"
 
         val props = Properties().apply {
             val f = rootProject.file("local.properties")
@@ -57,29 +57,19 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            resValue("string", "app_Id", "\"ca-app-pub-3568615442442876~9923059144\"")
-            resValue("string", "banner_Id", "\"ca-app-pub-3568615442442876/9943945683\"")
-            resValue("string", "native_id", "\"ca-app-pub-3568615442442876/8004178052\"")
-            resValue("string", "interstitial_Id", "\"ca-app-pub-3568615442442876/6634935267\"")
-            resValue("string", "appopen_Id", "\"ca-app-pub-3568615442442876/5127464821\"")
-            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3568615442442876/3817200230\"")
-            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3568615442442876/3817200230\"")
-            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3568615442442876/7639673988\"")
-            resValue("string", "tools_native_id", "\"ca-app-pub-3568615442442876/6934638963\"")
-            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3568615442442876/9882693949\"")
-            resValue("string", "rewarded_id", "\"ca-app-pub-3568615442442876/5677076818\"")
-
-//            resValue("string", "app_Id", "\"ca-app-pub-3940256099942544~3347511713\"")
-//            resValue("string", "banner_Id", "\"ca-app-pub-3940256099942544/2014213617\"")
-//            resValue("string", "native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
-//            resValue("string", "interstitial_Id", "\"ca-app-pub-3940256099942544/1033173712\"")
-//            resValue("string", "appopen_Id", "\"ca-app-pub-3940256099942544/9257395921\"")
-//            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3940256099942544/5354046379\"")
-//            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
-//            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
-//            resValue("string", "tools_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
-//            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
-//            resValue("string", "rewarded_id", "\"ca-app-pub-3940256099942544/5224354917\"")
+            // Always use Google's official test ad unit IDs in debug builds so local testing
+            // never pollutes live AdMob match rates or triggers Invalid Traffic (IVT).
+            resValue("string", "app_Id", "\"ca-app-pub-3940256099942544~3347511713\"")
+            resValue("string", "banner_Id", "\"ca-app-pub-3940256099942544/2014213617\"")
+            resValue("string", "native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "interstitial_Id", "\"ca-app-pub-3940256099942544/1033173712\"")
+            resValue("string", "appopen_Id", "\"ca-app-pub-3940256099942544/9257395921\"")
+            resValue("string", "rewarded_interstitial_id", "\"ca-app-pub-3940256099942544/5354046379\"")
+            resValue("string", "splash_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
+            resValue("string", "reader_exit_interstitial_id", "\"ca-app-pub-3940256099942544/1033173712\"")
+            resValue("string", "tools_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "exit_dialog_native_id", "\"ca-app-pub-3940256099942544/2247696110\"")
+            resValue("string", "rewarded_id", "\"ca-app-pub-3940256099942544/5224354917\"")
         }
     }
     compileOptions {

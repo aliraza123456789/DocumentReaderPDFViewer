@@ -51,11 +51,15 @@ fun PdfViewerScreen(
     val coroutineScope = rememberCoroutineScope()
     var showJumpDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        viewModel.interstitialAdHelper.loadAd(
-            context,
-            com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
-        )
+    LaunchedEffect(filePath) {
+        // Only preload Reader Exit ad after user stays in the document for 4.5s and cooldown permits
+        kotlinx.coroutines.delay(4500L)
+        if (!viewModel.interstitialAdHelper.isWithinCooldown()) {
+            viewModel.interstitialAdHelper.loadAd(
+                context,
+                com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
+            )
+        }
     }
 
     val handleBack: () -> Unit = {

@@ -115,4 +115,75 @@ class AnalyticsManager @Inject constructor(
         }
         firebaseAnalytics.logEvent("ad_display_success", bundle)
     }
+
+    fun logAdapterInit(adapterName: String, state: String) {
+        val bundle = Bundle().apply {
+            putString("adapter_name", adapterName.take(100))
+            putString("init_state", state)
+        }
+        firebaseAnalytics.logEvent("ad_adapter_init", bundle)
+    }
+
+    fun logAdRequested(format: String, adUnitId: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+        }
+        firebaseAnalytics.logEvent("ad_monetization_requested", bundle)
+    }
+
+    fun logAdLoaded(format: String, adUnitId: String, latencyMs: Long, adSource: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+            putLong("load_latency_ms", latencyMs)
+            putString("ad_source", adSource.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_monetization_loaded", bundle)
+    }
+
+    fun logAdLoadFailed(format: String, adUnitId: String, latencyMs: Long, errorCode: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+            putLong("load_latency_ms", latencyMs)
+            putString("error_code", errorCode.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_monetization_failed", bundle)
+    }
+
+    fun logAdImpression(format: String, adUnitId: String, adSource: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+            putString("ad_source", adSource.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_monetization_impression", bundle)
+    }
+
+    fun logAdClicked(format: String, adUnitId: String, adSource: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+            putString("ad_source", adSource.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_monetization_clicked", bundle)
+    }
+
+    fun logAdShowFailed(format: String, adUnitId: String, errorCode: String) {
+        val bundle = Bundle().apply {
+            putString("ad_format", format)
+            putString("ad_unit_id", adUnitId)
+            putString("error_code", errorCode.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_monetization_show_failed", bundle)
+    }
+
+    fun logAdRewardEarned(adUnitId: String, adSource: String) {
+        val bundle = Bundle().apply {
+            putString("ad_unit_id", adUnitId)
+            putString("ad_source", adSource.take(100))
+        }
+        firebaseAnalytics.logEvent("ad_reward_earned", bundle)
+    }
 }

@@ -3,7 +3,9 @@ package com.pdf.alldocument.office.pdfreaderapp.core.ads
 import android.content.Context
 import android.util.Log
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.pdf.alldocument.office.pdfreaderapp.core.analytics.AnalyticsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -12,10 +14,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AdMobManager @Inject constructor() {
+class AdMobManager @Inject constructor(
+    private val analyticsManager: AnalyticsManager
+) {
 
     companion object {
         private const val TAG = "AdMobManager"
+
+        fun getAdSourceName(responseInfo: ResponseInfo?): String {
+            val loaded = responseInfo?.loadedAdSourceResponseInfo
+            return loaded?.name?.takeIf { it.isNotBlank() }
+                ?: loaded?.adapterClassName?.substringAfterLast('.')
+                ?: responseInfo?.adapterClassName?.substringAfterLast('.')
+                ?: "unknown"
+        }
 
         fun getAppId(context: Context): String =
             context.getString(com.pdf.alldocument.office.pdfreaderapp.R.string.app_Id)
@@ -173,6 +185,10 @@ class AdMobManager @Inject constructor() {
                         status.adapterStatusMap.forEach { (adapterClass, adapterStatus) ->
                             Log.d(TAG, "Mediation Adapter: $adapterClass, State: ${adapterStatus.initializationState}, Description: ${adapterStatus.description}")
                             Log.d("AdDebug", "Adapter: $adapterClass -> ${adapterStatus.initializationState} (${adapterStatus.description})")
+                            analyticsManager.logAdapterInit(
+                                adapterName = adapterClass.substringAfterLast('.'),
+                                state = adapterStatus.initializationState.name
+                            )
                         }
                         mainHandler.post {
                             callbacksToRun.forEach { it.invoke() }

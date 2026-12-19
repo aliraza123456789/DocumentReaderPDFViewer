@@ -36,11 +36,14 @@ import javax.inject.Inject
 @HiltViewModel
 class OfficeViewerViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
+    private val analyticsManager: com.pdf.alldocument.office.pdfreaderapp.core.analytics.AnalyticsManager,
     val interstitialAdHelper: com.pdf.alldocument.office.pdfreaderapp.core.ads.InterstitialAdHelper
 ) : ViewModel() {
     fun recordOpened(path: String) {
         viewModelScope.launch {
             documentRepository.recordDocumentOpened(path, 0)
+            val ext = FileUtils.getFileExtension(path).ifBlank { "office" }
+            analyticsManager.logDocumentOpened(ext)
         }
     }
 }
@@ -70,11 +73,14 @@ fun OfficeViewerScreen(
 
     BackHandler(onBack = handleBack)
 
-    LaunchedEffect(Unit) {
-        viewModel.interstitialAdHelper.loadAd(
-            context,
-            com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
-        )
+    LaunchedEffect(filePath) {
+        kotlinx.coroutines.delay(4500L)
+        if (!viewModel.interstitialAdHelper.isWithinCooldown()) {
+            viewModel.interstitialAdHelper.loadAd(
+                context,
+                com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.getReaderExitInterstitialId(context)
+            )
+        }
     }
 
     LaunchedEffect(filePath) {

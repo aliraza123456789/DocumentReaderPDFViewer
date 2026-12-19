@@ -22,7 +22,15 @@ class InterstitialAdHelper @Inject constructor(
 
     companion object {
         private const val TAG = "InterstitialAdHelper"
+        private const val COOLDOWN_MS = 75_000L
+        private const val AD_TTL_MS = 55 * 60 * 1000L
+        private const val CLICK_DEBOUNCE_MS = 500L
     }
+
+    private data class CachedInterstitial(
+        val ad: InterstitialAd,
+        val loadedAtMs: Long
+    )
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -34,19 +42,33 @@ class InterstitialAdHelper @Inject constructor(
         }
     }
 
-    private val loadedAds = mutableMapOf<String, InterstitialAd>()
+    private val loadedAds = mutableMapOf<String, CachedInterstitial>()
     private val loadingAdUnits = mutableSetOf<String>()
-    private var actionCounter = 0
+    private val actionCounters = mutableMapOf<String, Int>()
     private var readerExitCounter = 0
     private var lastInterstitialShownTime = 0L
+    private var lastShowCallTimeMs = 0L
     var isPremiumUser = false
 
     private val loadedListeners = mutableMapOf<String, (InterstitialAd) -> Unit>()
     private val failedListeners = mutableMapOf<String, () -> Unit>()
 
+    fun isWithinCooldown(): Boolean {
+        return System.currentTimeMillis() - lastInterstitialShownTime < COOLDOWN_MS
+    }
+
+    private fun getValidCachedAd(adUnitId: String): InterstitialAd? {
+        val cached = loadedAds[adUnitId] ?: return null
+        if (System.currentTimeMillis() - cached.loadedAtMs >= AD_TTL_MS) {
+            loadedAds.remove(adUnitId)
+            return null
+        }
+        return cached.ad
+    }
+
     fun loadAd(context: Context, adUnitId: String? = null) {
         val targetId = adUnitId ?: AdMobManager.getInterstitialId(context)
-        if (loadedAds.containsKey(targetId) || loadingAdUnits.contains(targetId) || isPremiumUser) {
+        if (getValidCachedAd(targetId) != null || loadingAdUnits.contains(targetId) || isPremiumUser) {
             Log.d("AdDebug", "Interstitial.loadAd skipped ($targetId): loaded=${loadedAds.containsKey(targetId)}, loading=${loadingAdUnits.contains(targetId)}, isPremium=$isPremiumUser")
             return
         }
@@ -68,6 +90,8 @@ class InterstitialAdHelper @Inject constructor(
 
         Log.d("AdDebug", "Interstitial.loadAd requesting: $targetId")
         loadingAdUnits.add(targetId)
+        val requestStartMs = System.currentTimeMillis()
+        analyticsManager.logAdRequested("interstitial", targetId)
         val adRequest = AdRequest.Builder(targetId).build()
         try {
             InterstitialAd.load(
@@ -75,10 +99,13 @@ class InterstitialAdHelper @Inject constructor(
                 object : AdLoadCallback<InterstitialAd> {
                     override fun onAdLoaded(ad: InterstitialAd) {
                         runOnMainThread {
-                            loadedAds[targetId] = ad
+                            loadedAds[targetId] = CachedInterstitial(ad, System.currentTimeMillis())
                             loadingAdUnits.remove(targetId)
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            val source = AdMobManager.getAdSourceName(ad.getResponseInfo())
+                            analyticsManager.logAdLoaded("interstitial", targetId, latencyMs, source)
                             Log.d(TAG, "GMA Next-Gen InterstitialAd loaded successfully ($targetId).")
-                            Log.d("AdDebug", "Interstitial.onAdLoaded SUCCESS ($targetId) | ${ad.getResponseInfo()}")
+                            Log.d("AdDebug", "Interstitial.onAdLoaded SUCCESS ($targetId) source=$source | ${ad.getResponseInfo()}")
                             val listener = loadedListeners.remove(targetId)
                             failedListeners.remove(targetId)
                             listener?.invoke(ad)
@@ -89,6 +116,8 @@ class InterstitialAdHelper @Inject constructor(
                         runOnMainThread {
                             loadedAds.remove(targetId)
                             loadingAdUnits.remove(targetId)
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            analyticsManager.logAdLoadFailed("interstitial", targetId, latencyMs, adError.code.name)
                             Log.e(TAG, "GMA Next-Gen InterstitialAd failed to load ($targetId): ${adError.message}")
                             Log.e("AdDebug", "Interstitial.onAdFailedToLoad ($targetId): ${adError.message} | $adError")
                             val listener = failedListeners.remove(targetId)
@@ -120,37 +149,49 @@ class InterstitialAdHelper @Inject constructor(
         frequencyEveryClicks: Int = 1,
         adUnitId: String? = null,
         bypassCooldown: Boolean = false,
+        preloadNextOnDismiss: Boolean = true,
         onAdDismissed: () -> Unit = {}
     ) {
         val safeDismiss = {
             runOnMainThread { onAdDismissed() }
         }
 
-        if (isPremiumUser || !AdMobManager.isAdEnabled(adKey) || AppOpenAdHelper.isAlreadyShowingAd) {
+        val now = System.currentTimeMillis()
+        if (now - lastShowCallTimeMs < CLICK_DEBOUNCE_MS) {
+            Log.d(TAG, "Debounced rapid duplicate showAd call ($adKey).")
+            return
+        }
+        lastShowCallTimeMs = now
+
+        if (isPremiumUser || !AdMobManager.isAdEnabled(adKey) || AppOpenAdHelper.isAlreadyShowingAd || AdMobManager.isInterstitialShowing) {
             Log.d("AdDebug", "Interstitial.showAd skipped ($adKey): isPremium=$isPremiumUser, enabled=${AdMobManager.isAdEnabled(adKey)}, appOpenShowing=${AppOpenAdHelper.isAlreadyShowingAd}")
             safeDismiss()
             return
         }
 
-        val now = System.currentTimeMillis()
-        if (!bypassCooldown && now - lastInterstitialShownTime < 20000L) {
-            Log.d(TAG, "Skipping interstitial show: within 20s cooldown to prevent bad UX and policy issues.")
-            Log.d("AdDebug", "Interstitial.showAd skipped ($adKey): within 20s cooldown (${(now - lastInterstitialShownTime) / 1000}s elapsed)")
+        if (!bypassCooldown && isWithinCooldown()) {
+            Log.d(TAG, "Skipping interstitial show: within ${COOLDOWN_MS / 1000}s cooldown to prevent bad UX and IVT policy issues.")
+            Log.d("AdDebug", "Interstitial.showAd skipped ($adKey): within cooldown (${(now - lastInterstitialShownTime) / 1000}s elapsed)")
             safeDismiss()
             return
         }
 
-        actionCounter++
-        if (actionCounter < frequencyEveryClicks) {
+        val nextCount = (actionCounters[adKey] ?: 0) + 1
+        if (nextCount < frequencyEveryClicks) {
+            actionCounters[adKey] = nextCount
             safeDismiss()
             return
         }
-        actionCounter = 0 // Reset counter
+        actionCounters[adKey] = 0
 
         val targetId = adUnitId ?: AdMobManager.getInterstitialId(activity)
-        val ad = loadedAds.remove(targetId)
+        val cached = loadedAds.remove(targetId)
+        val ad = cached?.takeIf { System.currentTimeMillis() - it.loadedAtMs < AD_TTL_MS }?.ad
         if (ad != null) {
+            val adSource = AdMobManager.getAdSourceName(ad.getResponseInfo())
             Log.d("AdDebug", "Interstitial.showAd ($adKey, $targetId): calling ad.show(activity)")
+            AdMobManager.isInterstitialShowing = true
+            AppOpenAdHelper.isAlreadyShowingAd = true
             ad.adEventCallback = object : InterstitialAdEventCallback {
                 override fun onAdDismissedFullScreenContent() {
                     runOnMainThread {
@@ -158,8 +199,8 @@ class InterstitialAdHelper @Inject constructor(
                         AdMobManager.isInterstitialShowing = false
                         AppOpenAdHelper.isAlreadyShowingAd = false
                         AppOpenAdHelper.lastInterstitialDismissedTime = System.currentTimeMillis()
-                        if (!loadedAds.containsKey(targetId) && !loadingAdUnits.contains(targetId)) {
-                            loadAd(activity, targetId)
+                        if (preloadNextOnDismiss && !loadedAds.containsKey(targetId) && !loadingAdUnits.contains(targetId)) {
+                            loadAd(activity.applicationContext, targetId)
                         }
                         safeDismiss()
                     }
@@ -171,20 +212,27 @@ class InterstitialAdHelper @Inject constructor(
                         AdMobManager.isInterstitialShowing = false
                         AppOpenAdHelper.isAlreadyShowingAd = false
                         AppOpenAdHelper.lastInterstitialDismissedTime = System.currentTimeMillis()
-                        loadAd(activity, targetId)
+                        analyticsManager.logAdShowFailed("interstitial", targetId, fullScreenContentError.code.name)
                         safeDismiss()
                     }
                 }
 
                 override fun onAdShowedFullScreenContent() {
                     runOnMainThread {
-                        Log.d("AdDebug", "Interstitial.onAdShowedFullScreenContent ($adKey, $targetId) -> preloading next ad")
+                        Log.d("AdDebug", "Interstitial.onAdShowedFullScreenContent ($adKey, $targetId)")
                         AdMobManager.isInterstitialShowing = true
                         AppOpenAdHelper.isAlreadyShowingAd = true
                         lastInterstitialShownTime = System.currentTimeMillis()
                         analyticsManager.logAdDisplay("interstitial", targetId)
-                        loadAd(activity.applicationContext, targetId)
                     }
+                }
+
+                override fun onAdImpression() {
+                    analyticsManager.logAdImpression("interstitial", targetId, adSource)
+                }
+
+                override fun onAdClicked() {
+                    analyticsManager.logAdClicked("interstitial", targetId, adSource)
                 }
             }
             runOnMainThread {
@@ -192,7 +240,9 @@ class InterstitialAdHelper @Inject constructor(
             }
         } else {
             Log.d("AdDebug", "Interstitial.showAd ($adKey, $targetId): NO loaded ad in cache, dismissing")
-            loadAd(activity, targetId)
+            if (preloadNextOnDismiss) {
+                loadAd(activity.applicationContext, targetId)
+            }
             safeDismiss()
         }
     }
@@ -220,8 +270,8 @@ class InterstitialAdHelper @Inject constructor(
         }
 
         val targetId = AdMobManager.getInterstitialId(activity)
-        Log.d("AdDebug", "showSplashAd called ($targetId): loaded=${loadedAds.containsKey(targetId)}, loading=${loadingAdUnits.contains(targetId)}")
-        if (loadedAds.containsKey(targetId)) {
+        Log.d("AdDebug", "showSplashAd called ($targetId): loaded=${getValidCachedAd(targetId) != null}, loading=${loadingAdUnits.contains(targetId)}")
+        if (getValidCachedAd(targetId) != null) {
             showAd(activity, adKey, frequencyEveryClicks = 1, adUnitId = targetId, bypassCooldown = true, onAdDismissed = onDismiss)
             return
         }
@@ -298,6 +348,7 @@ class InterstitialAdHelper @Inject constructor(
             adKey = AdMobManager.KEY_READER_EXIT_INTER,
             frequencyEveryClicks = 1,
             adUnitId = AdMobManager.getReaderExitInterstitialId(activity),
+            preloadNextOnDismiss = false,
             onAdDismissed = onDismiss
         )
     }

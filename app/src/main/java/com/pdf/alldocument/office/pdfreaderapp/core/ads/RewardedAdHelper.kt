@@ -22,11 +22,15 @@ class RewardedAdHelper @Inject constructor(
 ) {
     companion object {
         private const val TAG = "RewardedAdHelper"
+        private const val AD_TTL_MS = 55 * 60 * 1000L
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var rewardedAd: RewardedAd? = null
+    private var loadedAtMs: Long = 0L
     private var isAdLoading = false
+    private val pendingLoadedCallbacks = mutableListOf<() -> Unit>()
+    private val pendingFailedCallbacks = mutableListOf<() -> Unit>()
 
     private fun runOnMainThread(block: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -36,24 +40,63 @@ class RewardedAdHelper @Inject constructor(
         }
     }
 
+    private fun getValidRewardedAd(): RewardedAd? {
+        val current = rewardedAd ?: return null
+        if (System.currentTimeMillis() - loadedAtMs >= AD_TTL_MS) {
+            rewardedAd = null
+            return null
+        }
+        return current
+    }
+
+    private fun notifyLoaded() {
+        val callbacks = pendingLoadedCallbacks.toList()
+        pendingLoadedCallbacks.clear()
+        pendingFailedCallbacks.clear()
+        callbacks.forEach { it() }
+    }
+
+    private fun notifyFailed() {
+        val callbacks = pendingFailedCallbacks.toList()
+        pendingLoadedCallbacks.clear()
+        pendingFailedCallbacks.clear()
+        callbacks.forEach { it() }
+    }
+
     fun loadAd(context: Context, onLoaded: (() -> Unit)? = null, onFailed: (() -> Unit)? = null) {
-        if (rewardedAd != null) {
-            onLoaded?.invoke()
+        if (getValidRewardedAd() != null) {
+            onLoaded?.let { runOnMainThread(it) }
             return
         }
-        if (isAdLoading) return
+        if (isAdLoading) {
+            onLoaded?.let { pendingLoadedCallbacks.add(it) }
+            onFailed?.let { pendingFailedCallbacks.add(it) }
+            return
+        }
+
+        if (!AdMobManager.isInitializedFlow.value || AdMobManager.isPremiumUser) {
+            Log.d(TAG, "loadAd skipped: SDK not initialized or user is premium.")
+            onFailed?.let { runOnMainThread(it) }
+            return
+        }
 
         try {
             val consentManager = GoogleMobileAdsConsentManager.getInstance(context)
             if (!consentManager.canRequestAds) {
                 Log.d(TAG, "loadAd skipped: consent not granted yet.")
-                onFailed?.invoke()
+                onFailed?.let { runOnMainThread(it) }
                 return
             }
         } catch (_: Exception) {}
 
         isAdLoading = true
-        val adRequest = AdRequest.Builder(AdMobManager.getRewardedId(context)).build()
+        onLoaded?.let { pendingLoadedCallbacks.add(it) }
+        onFailed?.let { pendingFailedCallbacks.add(it) }
+
+        val targetId = AdMobManager.getRewardedId(context)
+        val requestStartMs = System.currentTimeMillis()
+        analyticsManager.logAdRequested("rewarded", targetId)
+        val adRequest = AdRequest.Builder(targetId).build()
         try {
             RewardedAd.load(
                 adRequest,
@@ -61,9 +104,13 @@ class RewardedAdHelper @Inject constructor(
                     override fun onAdLoaded(ad: RewardedAd) {
                         runOnMainThread {
                             rewardedAd = ad
+                            loadedAtMs = System.currentTimeMillis()
                             isAdLoading = false
-                            Log.d(TAG, "RewardedAd loaded successfully.")
-                            onLoaded?.invoke()
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            val source = AdMobManager.getAdSourceName(ad.getResponseInfo())
+                            analyticsManager.logAdLoaded("rewarded", targetId, latencyMs, source)
+                            Log.d(TAG, "RewardedAd loaded successfully (source=$source).")
+                            notifyLoaded()
                         }
                     }
 
@@ -71,8 +118,10 @@ class RewardedAdHelper @Inject constructor(
                         runOnMainThread {
                             rewardedAd = null
                             isAdLoading = false
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            analyticsManager.logAdLoadFailed("rewarded", targetId, latencyMs, adError.code.name)
                             Log.e(TAG, "RewardedAd failed to load: ${adError.message}")
-                            onFailed?.invoke()
+                            notifyFailed()
                         }
                     }
                 }
@@ -81,7 +130,7 @@ class RewardedAdHelper @Inject constructor(
             runOnMainThread {
                 isAdLoading = false
                 Log.e(TAG, "Exception loading RewardedAd: ${e.message}")
-                onFailed?.invoke()
+                notifyFailed()
             }
         }
     }
@@ -92,7 +141,7 @@ class RewardedAdHelper @Inject constructor(
         onAdUnavailable: () -> Unit,
         onAdDismissedWithoutReward: () -> Unit = {}
     ) {
-        val currentAd = rewardedAd
+        val currentAd = getValidRewardedAd()
         if (currentAd != null) {
             presentAd(activity, currentAd, onRewardEarned, onAdUnavailable, onAdDismissedWithoutReward)
             return
@@ -102,7 +151,7 @@ class RewardedAdHelper @Inject constructor(
         loadAd(
             context = activity,
             onLoaded = {
-                val loadedAd = rewardedAd
+                val loadedAd = getValidRewardedAd()
                 if (loadedAd != null && !activity.isFinishing && !activity.isDestroyed) {
                     presentAd(activity, loadedAd, onRewardEarned, onAdUnavailable, onAdDismissedWithoutReward)
                 } else {
@@ -123,6 +172,8 @@ class RewardedAdHelper @Inject constructor(
         onAdDismissedWithoutReward: () -> Unit
     ) {
         var rewardGranted = false
+        val targetId = AdMobManager.getRewardedId(activity)
+        val adSource = AdMobManager.getAdSourceName(ad.getResponseInfo())
         AdMobManager.isInterstitialShowing = true
         AppOpenAdHelper.isAlreadyShowingAd = true
 
@@ -132,6 +183,14 @@ class RewardedAdHelper @Inject constructor(
                     AdMobManager.isInterstitialShowing = true
                     AppOpenAdHelper.isAlreadyShowingAd = true
                 }
+            }
+
+            override fun onAdImpression() {
+                analyticsManager.logAdImpression("rewarded", targetId, adSource)
+            }
+
+            override fun onAdClicked() {
+                analyticsManager.logAdClicked("rewarded", targetId, adSource)
             }
 
             override fun onAdDismissedFullScreenContent() {
@@ -154,6 +213,7 @@ class RewardedAdHelper @Inject constructor(
                     AppOpenAdHelper.isAlreadyShowingAd = false
                     AppOpenAdHelper.lastInterstitialDismissedTime = System.currentTimeMillis()
                     rewardedAd = null
+                    analyticsManager.logAdShowFailed("rewarded", targetId, fullScreenContentError.code.name)
                     Log.e(TAG, "RewardedAd failed to show: ${fullScreenContentError.message}")
                     onAdUnavailable()
                 }
@@ -162,7 +222,8 @@ class RewardedAdHelper @Inject constructor(
 
         ad.show(activity, OnUserEarnedRewardListener {
             rewardGranted = true
-            analyticsManager.logAdDisplay("rewarded", AdMobManager.getRewardedId(activity))
+            analyticsManager.logAdDisplay("rewarded", targetId)
+            analyticsManager.logAdRewardEarned(targetId, adSource)
         })
     }
 }

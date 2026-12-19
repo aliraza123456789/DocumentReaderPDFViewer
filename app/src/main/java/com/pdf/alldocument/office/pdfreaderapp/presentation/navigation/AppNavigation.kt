@@ -565,7 +565,6 @@ fun AppNavigation(
             composable<Screen.InvoiceHome> {
                 LaunchedEffect(Unit) {
                     if (!invoicesTabSeen) prefsManager.setInvoicesTabSeen(true)
-                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 InvoiceHomeScreen(
                     isPro = isPro,
@@ -655,7 +654,6 @@ fun AppNavigation(
                 val previewVm: PreviewViewModel = hiltViewModel()
                 LaunchedEffect(route.documentId) {
                     if (route.documentId > 0L) previewVm.load(route.documentId)
-                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 val previewState by previewVm.uiState.collectAsState()
                 TemplatePickerScreen(
@@ -695,7 +693,6 @@ fun AppNavigation(
             composable<Screen.CvMaker> {
                 LaunchedEffect(Unit) {
                     if (!cvMakerTabSeen) prefsManager.setCvMakerTabSeen(true)
-                    if (!isPro) rewardedAdHelper.loadAd(context)
                 }
                 CvMakerEntryScreen(
                     isPro = isPro,

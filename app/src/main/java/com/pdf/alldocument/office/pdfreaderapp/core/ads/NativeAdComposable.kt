@@ -20,16 +20,39 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.pdf.alldocument.office.pdfreaderapp.R
+import com.pdf.alldocument.office.pdfreaderapp.core.analytics.AnalyticsManager
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface AdsTelemetryEntryPoint {
+    fun analyticsManager(): AnalyticsManager
+}
+
+@Composable
+private fun rememberAnalyticsManager(): AnalyticsManager {
+    val context = LocalContext.current
+    return remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AdsTelemetryEntryPoint::class.java
+        ).analyticsManager()
+    }
+}
 
 @Composable
 fun BannerAdView(
@@ -45,6 +68,7 @@ fun BannerAdView(
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getBannerId(context)
+    val analyticsManager = rememberAnalyticsManager()
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
     val canRequest = try {
         GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
@@ -56,12 +80,20 @@ fun BannerAdView(
         return
     }
 
+    val adSize = remember(context) {
+        val metrics = context.resources.displayMetrics
+        val widthDp = (metrics.widthPixels / metrics.density).toInt().coerceAtLeast(320)
+        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+    }
+
     AndroidView(
         modifier = modifier.fillMaxWidth(),
+        onRelease = { adView ->
+            adView.destroy()
+        },
         factory = {
             AdView(context).apply {
                 var isDetached = false
-                var pendingRetry: Runnable? = null
 
                 addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
@@ -70,36 +102,43 @@ fun BannerAdView(
 
                     override fun onViewDetachedFromWindow(v: View) {
                         isDetached = true
-                        pendingRetry?.let { mainHandler.removeCallbacks(it) }
-                        pendingRetry = null
                     }
                 })
 
-                fun requestBanner(attempt: Int) {
-                    if (isDetached) return
-                    android.util.Log.d("AdDebug", "BannerAdView.loadAd requesting (attempt ${attempt + 1}): $targetId")
-                    val bannerRequest = BannerAdRequest.Builder(targetId, AdSize.BANNER).build()
-                    loadAd(
-                        bannerRequest,
-                        object : AdLoadCallback<BannerAd> {
-                            override fun onAdLoaded(ad: BannerAd) {
-                                android.util.Log.d("AdDebug", "BannerAdView.onAdLoaded SUCCESS ($targetId)")
+                val requestStartMs = System.currentTimeMillis()
+                analyticsManager.logAdRequested("banner", targetId)
+                android.util.Log.d("AdDebug", "BannerAdView.loadAd requesting adaptive(${adSize.width}x${adSize.height}): $targetId")
+                val bannerRequest = BannerAdRequest.Builder(targetId, adSize).build()
+                loadAd(
+                    bannerRequest,
+                    object : AdLoadCallback<BannerAd> {
+                        override fun onAdLoaded(ad: BannerAd) {
+                            if (isDetached) {
+                                ad.destroy()
+                                return
                             }
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            val source = AdMobManager.getAdSourceName(ad.getResponseInfo())
+                            analyticsManager.logAdLoaded("banner", targetId, latencyMs, source)
+                            ad.adEventCallback = object : BannerAdEventCallback {
+                                override fun onAdImpression() {
+                                    analyticsManager.logAdImpression("banner", targetId, source)
+                                }
 
-                            override fun onAdFailedToLoad(adError: LoadAdError) {
-                                android.util.Log.e("AdDebug", "BannerAdView.onAdFailedToLoad ($targetId, attempt ${attempt + 1}): ${adError.message} | $adError")
-                                val isCancelled = adError.toString().contains("CANCELLED", ignoreCase = true)
-                                if (!isDetached && !isCancelled && attempt < 2) {
-                                    val runnable = Runnable { requestBanner(attempt + 1) }
-                                    pendingRetry = runnable
-                                    mainHandler.postDelayed(runnable, 2500L)
+                                override fun onAdClicked() {
+                                    analyticsManager.logAdClicked("banner", targetId, source)
                                 }
                             }
+                            android.util.Log.d("AdDebug", "BannerAdView.onAdLoaded SUCCESS ($targetId) source=$source")
                         }
-                    )
-                }
 
-                requestBanner(0)
+                        override fun onAdFailedToLoad(adError: LoadAdError) {
+                            val latencyMs = System.currentTimeMillis() - requestStartMs
+                            analyticsManager.logAdLoadFailed("banner", targetId, latencyMs, adError.code.name)
+                            android.util.Log.e("AdDebug", "BannerAdView.onAdFailedToLoad ($targetId): ${adError.message} | $adError")
+                        }
+                    }
+                )
             }
         }
     )
@@ -125,28 +164,36 @@ private val mainHandler = Handler(Looper.getMainLooper())
  */
 private object NativeAdCache {
     private const val MAX_AGE_MS = 45 * 60 * 1000L
+    private const val MAX_PER_UNIT = 3
 
     private data class CachedEntry(val ad: NativeAd, val loadedAtMs: Long)
 
-    private val entries = mutableMapOf<String, CachedEntry>()
+    private val entries = mutableMapOf<String, ArrayDeque<CachedEntry>>()
 
     @Synchronized
     fun take(adUnitId: String): NativeAd? {
-        val entry = entries.remove(adUnitId) ?: return null
-        return if (System.currentTimeMillis() - entry.loadedAtMs < MAX_AGE_MS) {
-            entry.ad
-        } else {
-            mainHandler.post { entry.ad.destroy() }
-            null
+        val queue = entries[adUnitId] ?: return null
+        val now = System.currentTimeMillis()
+        while (queue.isNotEmpty()) {
+            val entry = queue.removeFirst()
+            if (now - entry.loadedAtMs < MAX_AGE_MS) {
+                return entry.ad
+            } else {
+                mainHandler.post { entry.ad.destroy() }
+            }
         }
+        return null
     }
 
     @Synchronized
     fun put(adUnitId: String, ad: NativeAd) {
-        val old = entries.put(adUnitId, CachedEntry(ad, System.currentTimeMillis()))
-        if (old != null && old.ad !== ad) {
-            mainHandler.post { old.ad.destroy() }
+        val queue = entries.getOrPut(adUnitId) { ArrayDeque() }
+        if (queue.any { it.ad === ad }) return
+        while (queue.size >= MAX_PER_UNIT) {
+            val oldest = queue.removeFirst()
+            mainHandler.post { oldest.ad.destroy() }
         }
+        queue.addLast(CachedEntry(ad, System.currentTimeMillis()))
     }
 }
 
@@ -167,6 +214,7 @@ fun NativeAdCard(
 
     val context = LocalContext.current
     val targetId = adUnitId ?: AdMobManager.getNativeId(context)
+    val analyticsManager = rememberAnalyticsManager()
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
     val canRequest = try {
         GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
@@ -178,12 +226,26 @@ fun NativeAdCard(
 
     DisposableEffect(targetId, isAdsInitialized, canRequest) {
         var isDisposed = false
-        var pendingRetry: Runnable? = null
         val cached = NativeAdCache.take(targetId)
 
-        fun attemptLoad(attempt: Int) {
+        fun attachTelemetry(ad: NativeAd) {
+            val source = AdMobManager.getAdSourceName(ad.getResponseInfo())
+            ad.adEventCallback = object : NativeAdEventCallback {
+                override fun onAdImpression() {
+                    analyticsManager.logAdImpression("native", targetId, source)
+                }
+
+                override fun onAdClicked() {
+                    analyticsManager.logAdClicked("native", targetId, source)
+                }
+            }
+        }
+
+        fun loadSingleNativeAd() {
             if (isDisposed) return
-            android.util.Log.d("AdDebug", "NativeAdCard ($targetId): requesting NativeAd (attempt ${attempt + 1})")
+            val requestStartMs = System.currentTimeMillis()
+            analyticsManager.logAdRequested("native", targetId)
+            android.util.Log.d("AdDebug", "NativeAdCard ($targetId): requesting NativeAd")
             val request = NativeAdRequest.Builder(
                 targetId,
                 listOf(com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType.NATIVE)
@@ -194,6 +256,10 @@ fun NativeAdCard(
                     object : NativeAdLoaderCallback {
                         override fun onNativeAdLoaded(nativeAd: NativeAd) {
                             mainHandler.post {
+                                val latencyMs = System.currentTimeMillis() - requestStartMs
+                                val source = AdMobManager.getAdSourceName(nativeAd.getResponseInfo())
+                                analyticsManager.logAdLoaded("native", targetId, latencyMs, source)
+                                attachTelemetry(nativeAd)
                                 if (isDisposed) {
                                     // Save unshown ad for next screen instead of wasting the matched request
                                     NativeAdCache.put(targetId, nativeAd)
@@ -203,23 +269,19 @@ fun NativeAdCard(
                                 hasBeenBound.value = false
                                 currentNativeAd = nativeAd
                                 android.util.Log.d("NativeAdCard", "Native ad loaded successfully on screen: headline=${nativeAd.headline}")
-                                android.util.Log.d("AdDebug", "NativeAdCard.onNativeAdLoaded SUCCESS ($targetId): headline=${nativeAd.headline}")
+                                android.util.Log.d("AdDebug", "NativeAdCard.onNativeAdLoaded SUCCESS ($targetId) source=$source: headline=${nativeAd.headline}")
                             }
                         }
 
                         override fun onAdFailedToLoad(adError: LoadAdError) {
                             mainHandler.post {
+                                val latencyMs = System.currentTimeMillis() - requestStartMs
+                                analyticsManager.logAdLoadFailed("native", targetId, latencyMs, adError.code.name)
                                 if (!isDisposed) {
                                     currentNativeAd = null
                                 }
                                 android.util.Log.e("NativeAdCard", "Native ad failed to load: ${adError.message}")
-                                android.util.Log.e("AdDebug", "NativeAdCard.onAdFailedToLoad ($targetId, attempt ${attempt + 1}): ${adError.message} | $adError")
-                                val isCancelled = adError.toString().contains("CANCELLED", ignoreCase = true)
-                                if (!isDisposed && !isCancelled && attempt < 2) {
-                                    val runnable = Runnable { attemptLoad(attempt + 1) }
-                                    pendingRetry = runnable
-                                    mainHandler.postDelayed(runnable, 2000L)
-                                }
+                                android.util.Log.e("AdDebug", "NativeAdCard.onAdFailedToLoad ($targetId): ${adError.message} | $adError")
                             }
                         }
                     }
@@ -233,18 +295,17 @@ fun NativeAdCard(
 
         if (cached != null) {
             android.util.Log.d("AdDebug", "NativeAdCard ($targetId): using cached ad")
+            attachTelemetry(cached)
             hasBeenBound.value = false
             currentNativeAd = cached
         } else if (isAdsInitialized && canRequest) {
-            attemptLoad(0)
+            loadSingleNativeAd()
         } else {
             android.util.Log.d("AdDebug", "NativeAdCard ($targetId) skipped: isAdsInitialized=$isAdsInitialized, canRequest=$canRequest")
         }
 
         onDispose {
             isDisposed = true
-            pendingRetry?.let { mainHandler.removeCallbacks(it) }
-            pendingRetry = null
             val ad = currentNativeAd
             currentNativeAd = null
             if (ad != null) {
@@ -404,13 +465,37 @@ fun FeedNativeAdItem(
     if (isPremium || !AdMobManager.isAdEnabled(adKey)) return
 
     val context = LocalContext.current
+    val targetId = adUnitId ?: AdMobManager.getNativeId(context)
+    val analyticsManager = rememberAnalyticsManager()
     val isAdsInitialized by AdMobManager.isInitializedFlow.collectAsState()
+    val canRequest = try {
+        GoogleMobileAdsConsentManager.getInstance(context).canRequestAds
+    } catch (_: Exception) {
+        true
+    }
     var isLoading by remember(slotIndex) { mutableStateOf(false) }
 
-    LaunchedEffect(slotIndex, isAdsInitialized) {
-        if (isAdsInitialized && !adsMap.containsKey(slotIndex) && !isLoading) {
+    LaunchedEffect(slotIndex, isAdsInitialized, canRequest) {
+        if (isAdsInitialized && canRequest && !adsMap.containsKey(slotIndex) && !isLoading) {
+            val cached = NativeAdCache.take(targetId)
+            if (cached != null) {
+                val source = AdMobManager.getAdSourceName(cached.getResponseInfo())
+                cached.adEventCallback = object : NativeAdEventCallback {
+                    override fun onAdImpression() {
+                        analyticsManager.logAdImpression("native_feed", targetId, source)
+                    }
+
+                    override fun onAdClicked() {
+                        analyticsManager.logAdClicked("native_feed", targetId, source)
+                    }
+                }
+                adsMap[slotIndex] = cached
+                return@LaunchedEffect
+            }
+
             isLoading = true
-            val targetId = adUnitId ?: AdMobManager.getNativeId(context)
+            val requestStartMs = System.currentTimeMillis()
+            analyticsManager.logAdRequested("native_feed", targetId)
             val request = NativeAdRequest.Builder(
                 targetId,
                 listOf(NativeAd.NativeAdType.NATIVE)
@@ -422,11 +507,23 @@ fun FeedNativeAdItem(
                         override fun onNativeAdLoaded(nativeAd: NativeAd) {
                             mainHandler.post {
                                 isLoading = false
+                                val latencyMs = System.currentTimeMillis() - requestStartMs
+                                val source = AdMobManager.getAdSourceName(nativeAd.getResponseInfo())
+                                analyticsManager.logAdLoaded("native_feed", targetId, latencyMs, source)
+                                nativeAd.adEventCallback = object : NativeAdEventCallback {
+                                    override fun onAdImpression() {
+                                        analyticsManager.logAdImpression("native_feed", targetId, source)
+                                    }
+
+                                    override fun onAdClicked() {
+                                        analyticsManager.logAdClicked("native_feed", targetId, source)
+                                    }
+                                }
                                 adsMap[slotIndex]?.destroy()
                                 adsMap[slotIndex] = nativeAd
                                 android.util.Log.d(
                                     "FeedNativeAd",
-                                    "Feed Native Ad loaded for slot $slotIndex: ${nativeAd.headline}"
+                                    "Feed Native Ad loaded for slot $slotIndex (source=$source): ${nativeAd.headline}"
                                 )
                             }
                         }
@@ -434,6 +531,8 @@ fun FeedNativeAdItem(
                         override fun onAdFailedToLoad(adError: LoadAdError) {
                             mainHandler.post {
                                 isLoading = false
+                                val latencyMs = System.currentTimeMillis() - requestStartMs
+                                analyticsManager.logAdLoadFailed("native_feed", targetId, latencyMs, adError.code.name)
                                 android.util.Log.e(
                                     "FeedNativeAd",
                                     "Feed Native Ad failed for slot $slotIndex: ${adError.message}"

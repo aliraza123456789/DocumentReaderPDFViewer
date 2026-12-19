@@ -96,7 +96,7 @@ fun SplashScreen(
                 viewModel.interstitialAdHelper.showSplashAd(
                     activity = activity,
                     adKey = com.pdf.alldocument.office.pdfreaderapp.core.ads.AdMobManager.KEY_SPLASH_INTER,
-                    maxWaitMs = 9000L,
+                    maxWaitMs = 3000L,
                     onDismiss = onNavigate
                 )
             } else {
