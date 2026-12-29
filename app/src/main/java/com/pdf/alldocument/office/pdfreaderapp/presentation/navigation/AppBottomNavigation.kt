@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,11 +35,17 @@ enum class AppBottomDestination(
     val unselectedIcon: ImageVector,
     val selectedDrawableRes: Int? = null
 ) {
-    HOME(
-        route = Screen.Home,
+    TOOLS(
+        route = Screen.ToolsHome,
         label = "Home",
         selectedDrawableRes = R.drawable.home,
         unselectedIcon = Icons.Outlined.Home
+    ),
+    HOME(
+        route = Screen.Home,
+        label = "PDF",
+        selectedIcon = Icons.Filled.PictureAsPdf,
+        unselectedIcon = Icons.Outlined.PictureAsPdf
     ),
     INVOICES(
         route = Screen.InvoiceHome,
@@ -53,12 +58,6 @@ enum class AppBottomDestination(
         label = "CV Maker",
         selectedIcon = Icons.Filled.Description,
         unselectedIcon = Icons.Outlined.Description
-    ),
-    TOOLS(
-        route = Screen.ToolsHome,
-        label = "Tools",
-        selectedIcon = Icons.Filled.GridView,
-        unselectedIcon = Icons.Outlined.GridView
     )
 }
 
@@ -113,8 +112,8 @@ fun AppBottomNavigation(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    if (destination == AppBottomDestination.HOME && isSelected && destination.selectedDrawableRes != null) {
-                        // Home selected: Use custom filled SVG home icon tinted green
+                    if (destination == AppBottomDestination.TOOLS && isSelected && destination.selectedDrawableRes != null) {
+                        // Home (Tools screen) selected: Use custom filled SVG home icon tinted green
                         Icon(
                             painter = painterResource(id = destination.selectedDrawableRes),
                             contentDescription = destination.label,
@@ -137,20 +136,6 @@ fun AppBottomNavigation(
                                     .size(24.dp),
                                 tint = itemColor
                             )
-                            val showBadge = (destination == AppBottomDestination.INVOICES && showNewInvoiceBadge) ||
-                                (destination == AppBottomDestination.CV_MAKER && showNewCvMakerBadge)
-                            if (showBadge) {
-                                Text(
-                                    text = "NEW",
-                                    fontSize = 7.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    lineHeight = 8.sp,
-                                    modifier = Modifier
-                                        .background(Color(0xFF22C55E), RoundedCornerShape(4.dp))
-                                        .padding(horizontal = 3.dp, vertical = 1.dp)
-                                )
-                            }
                         }
                     }
 

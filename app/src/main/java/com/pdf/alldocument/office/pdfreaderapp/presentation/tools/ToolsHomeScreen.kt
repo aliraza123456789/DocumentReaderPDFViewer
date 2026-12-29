@@ -30,9 +30,34 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.RateReview
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.GridOn
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MergeType
+import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Portrait
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Slideshow
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.ViewStream
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -160,20 +185,129 @@ private fun ToolsCategoryTabs(
     }
 }
 
-private data class ConvertItem(
+private data class SquircleToolItem(
     val title: String,
-    val subtitle: String,
-    @DrawableRes val iconRes: Int,
-    val onClick: () -> Unit
-)
-
-private data class GridToolItem(
-    val title: String,
-    @DrawableRes val iconRes: Int,
-    val tintColor: Color = Color.Transparent,
+    val icon: ImageVector,
+    val containerColor: Color,
+    val iconTint: Color,
     val badge: String? = null,
     val onClick: () -> Unit
 )
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    countLabel: String? = null,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.5.sp,
+            color = Color(0xFF0F172A)
+        )
+        if (countLabel != null) {
+            Text(
+                text = countLabel,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF94A3B8)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SquircleToolGrid(
+    items: List<SquircleToolItem>,
+    columns: Int = 4
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        items.chunked(columns).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start
+            ) {
+                rowItems.forEach { tool ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactileClick(onClick = tool.onClick),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(horizontal = 3.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.TopEnd,
+                                modifier = Modifier.width(62.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .align(Alignment.Center)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(tool.containerColor),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = tool.icon,
+                                        contentDescription = tool.title,
+                                        tint = tool.iconTint,
+                                        modifier = Modifier.size(25.dp)
+                                    )
+                                }
+
+                                if (tool.badge != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = 3.dp, y = (-5).dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(Color(0xFF10B981))
+                                            .padding(horizontal = 5.dp, vertical = 1.5.dp)
+                                    ) {
+                                        Text(
+                                            text = tool.badge,
+                                            color = Color.White,
+                                            fontSize = 7.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.2.sp
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(7.dp))
+                            Text(
+                                text = tool.title,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF1E293B),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                lineHeight = 14.sp
+                            )
+                        }
+                    }
+                }
+
+                repeat(columns - rowItems.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -218,45 +352,45 @@ fun ToolsHomeScreen(
         }
     }
 
-    // Convert Studio Tools (10 items - 2 columns)
+    // Convert Tools (10 items - unified modern vector icons + matching pastel squircles)
     val convertItems = remember {
         listOf(
-            ConvertItem("Image to PDF", "Fast Convert", R.drawable.imagetopdf, onNavigateToImageToPdf),
-            ConvertItem("Scan to PDF", "Instant Scan", R.drawable.scantopdf, onNavigateToScanToPdf),
-            ConvertItem("Word to PDF", "Doc to PDF", R.drawable.wordtopdf, onNavigateToWordToPdf),
-            ConvertItem("PDF to Word", "Easy Convert", R.drawable.pdftoword, onNavigateToPdfToWord),
-            ConvertItem("PDF to Image", "Smart Capture", R.drawable.pdftoimage, onNavigateToPdfToImage),
-            ConvertItem("Image to Text", "Text Capture", R.drawable.imagetotext, onNavigateToImageToText),
-            ConvertItem("Excel to PDF", "Grid Convert", R.drawable.exceltopdf, onNavigateToOfficeToPdf),
-            ConvertItem("PPT to PDF", "Smart Export", R.drawable.ppttopdf, onNavigateToOfficeToPdf),
-            ConvertItem("Text to Pdf", "Quick Capture", R.drawable.texttopdf, onNavigateToTextToPdf),
-            ConvertItem("PDF to Long", "Image", R.drawable.pdftolongimage, onNavigateToPdfToLongImage)
+            SquircleToolItem("Image to PDF", Icons.Rounded.Image, Color(0xFFFFF1F2), Color(0xFFE11D48), onClick = onNavigateToImageToPdf),
+            SquircleToolItem("Scan to PDF", Icons.Rounded.DocumentScanner, Color(0xFFECFEFF), Color(0xFF0891B2), onClick = onNavigateToScanToPdf),
+            SquircleToolItem("Word to PDF", Icons.Rounded.Article, Color(0xFFEFF6FF), Color(0xFF2563EB), onClick = onNavigateToWordToPdf),
+            SquircleToolItem("PDF to Word", Icons.Rounded.Description, Color(0xFFEEF2FF), Color(0xFF4F46E5), onClick = onNavigateToPdfToWord),
+            SquircleToolItem("PDF to Image", Icons.Rounded.PhotoLibrary, Color(0xFFFFF1F2), Color(0xFFF43F5E), onClick = onNavigateToPdfToImage),
+            SquircleToolItem("Image to Text", Icons.Rounded.TextFields, Color(0xFFFAF5FF), Color(0xFF9333EA), onClick = onNavigateToImageToText),
+            SquircleToolItem("Excel to PDF", Icons.Rounded.TableChart, Color(0xFFF0FDF4), Color(0xFF16A34A), onClick = onNavigateToOfficeToPdf),
+            SquircleToolItem("PPT to PDF", Icons.Rounded.Slideshow, Color(0xFFFFF7ED), Color(0xFFEA580C), onClick = onNavigateToOfficeToPdf),
+            SquircleToolItem("Text to PDF", Icons.Rounded.Notes, Color(0xFFF5F3FF), Color(0xFF7C3AED), onClick = onNavigateToTextToPdf),
+            SquircleToolItem("PDF to Long\nImage", Icons.Rounded.ViewStream, Color(0xFFFEF2F2), Color(0xFFDC2626), onClick = onNavigateToPdfToLongImage)
         )
     }
 
-    // PDF Tools (Icons without background cards)
+    // PDF Tools (10 items - unified modern vector icons + matching pastel squircles)
     val pdfTools = remember {
         listOf(
-            GridToolItem("Invoice Maker", R.drawable.ic_input_template, badge = "NEW", onClick = onNavigateToInvoiceMaker),
-            GridToolItem("CV Maker", R.drawable.ic_input_from, badge = "NEW", onClick = onNavigateToCvMaker),
-            GridToolItem("Sign PDF", R.drawable.signpdf, badge = "NEW", onClick = { onNavigateToSign("", "Sign PDF") }),
-            GridToolItem("Merge PDF", R.drawable.mergepdf, onClick = onNavigateToMerge),
-            GridToolItem("Split PDF", R.drawable.splitpdf, onClick = onNavigateToSplitPdf),
-            GridToolItem("Edit PDF", R.drawable.editpdf, onClick = onNavigateToEditPdf),
-            GridToolItem("Compress PDF", R.drawable.compresspdf, onClick = onNavigateToCompress),
-            GridToolItem("Lock PDF", R.drawable.lockpdf, onClick = onNavigateToLockPdf),
-            GridToolItem("Unlock PDF", R.drawable.unlockpdf, onClick = onNavigateToUnlockPdf),
-            GridToolItem("Change PDF\nPages Order", R.drawable.organizepdf, onClick = { onNavigateToOrganize("", "Change PDF Pages Order") })
+            SquircleToolItem("Invoice Maker", Icons.Rounded.ReceiptLong, Color(0xFFF0FDF4), Color(0xFF16A34A), onClick = onNavigateToInvoiceMaker),
+            SquircleToolItem("CV Maker", Icons.Rounded.Badge, Color(0xFFF0F9FF), Color(0xFF0284C7), onClick = onNavigateToCvMaker),
+            SquircleToolItem("Sign PDF", Icons.Rounded.Draw, Color(0xFFECFDF5), Color(0xFF059669), badge = "NEW", onClick = { onNavigateToSign("", "Sign PDF") }),
+            SquircleToolItem("Merge PDF", Icons.Rounded.MergeType, Color(0xFFFFFBEB), Color(0xFFD97706), onClick = onNavigateToMerge),
+            SquircleToolItem("Split PDF", Icons.Rounded.ContentCut, Color(0xFFFFF1F2), Color(0xFFE11D48), onClick = onNavigateToSplitPdf),
+            SquircleToolItem("Edit PDF", Icons.Rounded.EditNote, Color(0xFFEEF2FF), Color(0xFF4F46E5), onClick = onNavigateToEditPdf),
+            SquircleToolItem("Compress PDF", Icons.Rounded.Compress, Color(0xFFECFEFF), Color(0xFF0891B2), onClick = onNavigateToCompress),
+            SquircleToolItem("Lock PDF", Icons.Rounded.Lock, Color(0xFFFFFBEB), Color(0xFFB45309), onClick = onNavigateToLockPdf),
+            SquircleToolItem("Unlock PDF", Icons.Rounded.LockOpen, Color(0xFFF0FDF4), Color(0xFF15803D), onClick = onNavigateToUnlockPdf),
+            SquircleToolItem("Change PDF\nPages Order", Icons.Rounded.SwapVert, Color(0xFFF5F3FF), Color(0xFF7C3AED), onClick = { onNavigateToOrganize("", "Change PDF Pages Order") })
         )
     }
 
-    // Scan Tools (Circular soft tinted backgrounds)
+    // Scan Tools (4 items - unified modern vector icons + matching pastel squircles)
     val scanTools = remember {
         listOf(
-            GridToolItem("ID Card", R.drawable.idcard, tintColor = Color(0xFFE0F7FA), onClick = onNavigateToIdCardScanner),
-            GridToolItem("Scan to PDF", R.drawable.scantopdf, tintColor = Color(0xFFFEE2E2), onClick = onNavigateToScanToPdf),
-            GridToolItem("ID Photo Maker", R.drawable.idphoto, tintColor = Color(0xFFE0F2FE), onClick = onNavigateToIdPhotoMaker),
-            GridToolItem("Scan to Excel", R.drawable.scantoexcel, tintColor = Color(0xFFE8F5E9), onClick = onNavigateToScanToExcel)
+            SquircleToolItem("ID Card", Icons.Rounded.CreditCard, Color(0xFFECFEFF), Color(0xFF0E7490), onClick = onNavigateToIdCardScanner),
+            SquircleToolItem("Scan to PDF", Icons.Rounded.QrCodeScanner, Color(0xFFFFF1F2), Color(0xFFBE123C), onClick = onNavigateToScanToPdf),
+            SquircleToolItem("ID Photo Maker", Icons.Rounded.Portrait, Color(0xFFEFF6FF), Color(0xFF1D4ED8), onClick = onNavigateToIdPhotoMaker),
+            SquircleToolItem("Scan to Excel", Icons.Rounded.GridOn, Color(0xFFF0FDF4), Color(0xFF15803D), onClick = onNavigateToScanToExcel)
         )
     }
 
@@ -365,77 +499,101 @@ fun ToolsHomeScreen(
                     .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                // ================= 1. AI FEATURES =================
-                Text(
-                    text = "AI Features",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color(0xFF0F172A),
-                    modifier = Modifier
-                        .onGloballyPositioned { aiY = it.positionInParent().y }
-                        .padding(bottom = 10.dp)
-                )
-
-                // Warm Orange Gradient Banner
-                Box(
+                // ================= 1. AI FEATURES (sleek compact horizontal banner) =================
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFFFFE082), // Warm soft gold
-                                    Color(0xFFFFB74D), // Golden orange
-                                    Color(0xFFFFA726)  // Vibrant orange
+                        .onGloballyPositioned { aiY = it.positionInParent().y }
+                        .tactileClick(onClick = onNavigateToAiReading),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, Color(0xFFC7D2FE))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors = listOf(
+                                        Color(0xFFEEF2FF),
+                                        Color(0xFFE0E7FF)
+                                    )
                                 )
                             )
-                        )
-                        .tactileClick(onClick = onNavigateToAiReading)
-                        .padding(horizontal = 18.dp, vertical = 14.dp)
-                ) {
-                    // Subtle AI Watermark
-                    Text(
-                        text = "AI",
-                        fontSize = 44.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White.copy(alpha = 0.28f),
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
-                        Column {
-                            Text(
-                                text = "AI Reading",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF451A03)
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Clarifying Your Content",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = Color(0xFF78350F).copy(alpha = 0.85f)
-                            )
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = Color.White,
-                            shadowElevation = 1.dp,
-                            modifier = Modifier.tactileClick(onClick = onNavigateToAiReading)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
-                                text = "Use",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.5.sp,
-                                color = Color(0xFF451A03),
-                                modifier = Modifier.padding(horizontal = 22.dp, vertical = 7.dp)
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(Color.White),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = "AI Reading",
+                                        tint = Color(0xFF4F46E5),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+
+                                Column {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "AI Reading",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF0F172A)
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(0xFF4F46E5).copy(alpha = 0.12f)
+                                        ) {
+                                            Text(
+                                                text = "AI",
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF4338CA),
+                                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "Clarifying Your Content",
+                                        fontSize = 11.5.sp,
+                                        color = Color(0xFF475569)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0xFF4F46E5),
+                                modifier = Modifier.tactileClick(onClick = onNavigateToAiReading)
+                            ) {
+                                Text(
+                                    text = "Use",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.5.sp,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -443,200 +601,35 @@ fun ToolsHomeScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // ================= 2. CONVERT =================
-                Text(
-                    text = "Convert",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color(0xFF0F172A),
-                    modifier = Modifier
-                        .onGloballyPositioned { convertY = it.positionInParent().y }
-                        .padding(bottom = 10.dp)
+                SectionHeader(
+                    title = "Convert",
+                    countLabel = "${convertItems.size} tools",
+                    modifier = Modifier.onGloballyPositioned { convertY = it.positionInParent().y }
                 )
 
-                // 2-Column Grid
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    convertItems.chunked(2).forEach { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            rowItems.forEach { item ->
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .tactileClick(onClick = item.onClick),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFF1F5F9)),
-                                    shadowElevation = 0.5.dp
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 10.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Image(
-                                            painter = painterResource(id = item.iconRes),
-                                            contentDescription = item.title,
-                                            modifier = Modifier.size(34.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = item.title,
-                                                fontWeight = FontWeight.SemiBold,
-                                                fontSize = 12.5.sp,
-                                                color = Color(0xFF0F172A),
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = item.subtitle,
-                                                fontSize = 10.5.sp,
-                                                color = Color(0xFF94A3B8),
-                                                maxLines = 1
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                SquircleToolGrid(items = convertItems, columns = 4)
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 // ================= 3. PDF TOOLS =================
-                Text(
-                    text = "PDF Tools",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color(0xFF0F172A),
-                    modifier = Modifier
-                        .onGloballyPositioned { pdfToolsY = it.positionInParent().y }
-                        .padding(bottom = 12.dp)
+                SectionHeader(
+                    title = "PDF Tools",
+                    countLabel = "${pdfTools.size} tools",
+                    modifier = Modifier.onGloballyPositioned { pdfToolsY = it.positionInParent().y }
                 )
 
-                // 4 Items Per Row - NO CARDS!
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    pdfTools.chunked(4).forEach { rowTools ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            rowTools.forEach { tool ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .tactileClick(onClick = tool.onClick),
-                                    contentAlignment = Alignment.TopCenter
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier.padding(horizontal = 2.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.TopEnd) {
-                                            Image(
-                                                painter = painterResource(id = tool.iconRes),
-                                                contentDescription = tool.title,
-                                                modifier = Modifier.size(42.dp)
-                                            )
-                                            if (tool.badge != null) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .offset(x = 6.dp, y = (-4).dp)
-                                                        .clip(RoundedCornerShape(6.dp))
-                                                        .background(Color(0xFF10B981))
-                                                        .padding(horizontal = 4.dp, vertical = 1.dp)
-                                                ) {
-                                                    Text(
-                                                        text = tool.badge,
-                                                        color = Color.White,
-                                                        fontSize = 8.sp,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = tool.title,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF1E293B),
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 2,
-                                            lineHeight = 14.sp
-                                        )
-                                    }
-                                }
-                            }
+                SquircleToolGrid(items = pdfTools, columns = 4)
 
-                            // Fill empty cells if row has fewer than 4 items
-                            repeat(4 - rowTools.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 // ================= 4. SCAN =================
-                Text(
-                    text = "Scan",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color(0xFF0F172A),
-                    modifier = Modifier
-                        .onGloballyPositioned { scanY = it.positionInParent().y }
-                        .padding(bottom = 12.dp)
+                SectionHeader(
+                    title = "Scan",
+                    countLabel = "${scanTools.size} tools",
+                    modifier = Modifier.onGloballyPositioned { scanY = it.positionInParent().y }
                 )
 
-                // 4 Items in a row with circular soft tinted background - NO CARDS!
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    scanTools.forEach { tool ->
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .tactileClick(onClick = tool.onClick),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(horizontal = 2.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .clip(CircleShape)
-                                        .background(tool.tintColor),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = tool.iconRes),
-                                        contentDescription = tool.title,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = tool.title,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF1E293B),
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2,
-                                    lineHeight = 14.sp
-                                )
-                            }
-                        }
-                    }
-                }
+                SquircleToolGrid(items = scanTools, columns = 4)
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -647,108 +640,56 @@ fun ToolsHomeScreen(
                         .tactileClick(onClick = onSendFeedback),
                     shape = RoundedCornerShape(16.dp),
                     color = Color(0xFFF8FAFC),
-                    border = BorderStroke(1.dp, Color(0xFFF1F5F9))
+                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ChatBubbleOutline,
+                                contentDescription = null,
+                                tint = Color(0xFF475569),
+                                modifier = Modifier.size(18.dp)
+                            )
                             Text(
                                 text = "Looking for something else?",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.5.sp,
-                                color = Color(0xFF0F172A)
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                color = Color(0xFF0F172A),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = Color.White,
-                                border = BorderStroke(1.2.dp, Color(0xFFEF4444)),
-                                modifier = Modifier.tactileClick(onClick = onSendFeedback)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(text = "👍", fontSize = 12.sp)
-                                    Text(
-                                        text = "Tell us",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp,
-                                        color = Color(0xFFEF4444)
-                                    )
-                                }
-                            }
                         }
 
-                        Icon(
-                            imageVector = Icons.Outlined.RateReview,
-                            contentDescription = null,
-                            tint = Color(0xFFCBD5E1),
-                            modifier = Modifier.size(44.dp)
-                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = Color.White,
+                            border = BorderStroke(1.dp, Color(0xFFEF4444)),
+                            modifier = Modifier.tactileClick(onClick = onSendFeedback)
+                        ) {
+                            Text(
+                                text = "Tell us",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.sp,
+                                color = Color(0xFFEF4444),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                            )
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(72.dp))
-            }
-
-            // Floating "Scroll for more tools" affordance (visible at top when scrollable)
-            AnimatedVisibility(
-                visible = scrollState.value < 40 && scrollState.canScrollForward,
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { it / 2 },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp)
-            ) {
-                val infiniteTransition = rememberInfiniteTransition(label = "bounce")
-                val bounceOffset by infiniteTransition.animateFloat(
-                    initialValue = 0f,
-                    targetValue = 6f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(700, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "bounce"
-                )
-
-                Surface(
-                    onClick = {
-                        coroutineScope.launch {
-                            val target = if (pdfToolsY > 0) pdfToolsY.toInt() - 10 else scrollState.value + 350
-                            scrollState.animateScrollTo(target)
-                        }
-                    },
-                    shape = RoundedCornerShape(24.dp),
-                    color = Color(0xFF0F172A),
-                    shadowElevation = 6.dp,
-                    modifier = Modifier.offset(y = bounceOffset.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "Scroll for more tools",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Scroll down",
-                            tint = Color(0xFF22C55E),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
             }
 
             // Floating "Back to top" button

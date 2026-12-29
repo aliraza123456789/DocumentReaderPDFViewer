@@ -151,7 +151,7 @@ fun AppNavigation(
                             }
                             if (destination != selectedDestination) {
                                 navController.navigate(destination.route) {
-                                    popUpTo(Screen.Home) { saveState = true }
+                                    popUpTo(Screen.ToolsHome) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -200,7 +200,7 @@ fun AppNavigation(
                         }
                     },
                     onNavigateToHome = {
-                        navController.navigate(Screen.Home) {
+                        navController.navigate(Screen.ToolsHome) {
                             popUpTo(Screen.Splash) { inclusive = true }
                         }
                     }
@@ -552,7 +552,7 @@ fun AppNavigation(
                     isFromOnboarding = route.isFromOnboarding,
                     onNavigateBack = {
                         if (route.isFromOnboarding) {
-                            navController.navigate(Screen.Home) {
+                            navController.navigate(Screen.ToolsHome) {
                                 popUpTo(Screen.Premium(isFromOnboarding = true)) { inclusive = true }
                             }
                         } else {
